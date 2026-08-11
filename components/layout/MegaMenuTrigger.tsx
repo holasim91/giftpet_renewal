@@ -58,7 +58,7 @@ export default function MegaMenuTrigger() {
                 href={section.href}
                 className="block text-headline-sm text-on-surface mb-4 hover:text-primary transition-colors"
               >
-                {t(section.labelKey)}
+                {t(section.key)}
               </Link>
               <ul className="space-y-3">
                 {section.items.map((sub) => (
@@ -70,7 +70,7 @@ export default function MegaMenuTrigger() {
                       <span className="material-symbols-outlined mr-2 text-tertiary">
                         {sub.icon}
                       </span>
-                      {t(sub.labelKey)}
+                      {t(sub.key)}
                     </Link>
                   </li>
                 ))}

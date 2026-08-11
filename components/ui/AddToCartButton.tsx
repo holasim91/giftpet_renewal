@@ -1,6 +1,7 @@
 'use client';
 
 import { useTransition } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { addToCart } from '@/actions/cart';
 import { useToast } from '@/components/ui/Toast';
@@ -9,10 +10,12 @@ import { useWishlist } from '@/components/wishlist/WishlistProvider';
 interface Props {
   productId: string;
   disabled?: boolean;
+  /** 미지정 시 '품절'(로케일 적용) */
   disabledLabel?: string;
 }
 
-export default function AddToCartButton({ productId, disabled = false, disabledLabel = '품절' }: Props) {
+export default function AddToCartButton({ productId, disabled = false, disabledLabel }: Props) {
+  const t = useTranslations('product');
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const { showToast } = useToast();
@@ -28,9 +31,9 @@ export default function AddToCartButton({ productId, disabled = false, disabledL
     startTransition(async () => {
       const result = await addToCart(productId, 1);
       if (!result.success) {
-        showToast('담기에 실패했습니다', 'error');
+        showToast(t('addToCartFailed'), 'error');
       } else {
-        showToast('장바구니에 추가되었습니다', 'success');
+        showToast(t('addedToCart'), 'success');
         router.refresh();
       }
     });
@@ -39,7 +42,7 @@ export default function AddToCartButton({ productId, disabled = false, disabledL
   if (disabled) {
     return (
       <div className="hidden md:block bg-surface-container text-tertiary px-4 py-1.5 rounded-full text-[12px] text-label-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-not-allowed select-none">
-        {disabledLabel}
+        {disabledLabel ?? t('soldOut')}
       </div>
     );
   }
@@ -50,7 +53,7 @@ export default function AddToCartButton({ productId, disabled = false, disabledL
       onClick={handleClick}
       className="hidden md:block bg-primary-container text-white px-4 py-1.5 rounded-full text-[12px] text-label-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer select-none"
     >
-      {isPending ? '...' : '장바구니 담기'}
+      {isPending ? '...' : t('addToCart')}
     </button>
   );
 }

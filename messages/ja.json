@@ -6,6 +6,10 @@
   "nav": {
     "allCategories": "全カテゴリー",
     "categories": "カテゴリー",
+    "allProducts": "すべての商品",
+    "byAnimal": "動物別",
+    "byType": "商品タイプ",
+    "all": "すべて",
     "dog": "犬",
     "cat": "猫",
     "food": "フード",
@@ -49,5 +53,87 @@
     "wishlistAria": "お気に入り",
     "cartAria": "カート",
     "loginOrRegister": "ログイン / 会員登録"
+  },
+  "sort": {
+    "recommended": "おすすめ順",
+    "newest": "新着順",
+    "price_asc": "価格の安い順",
+    "price_desc": "価格の高い順"
+  },
+  "filter": {
+    "title": "絞り込み",
+    "openAria": "絞り込み",
+    "dialogAria": "カテゴリー絞り込み",
+    "closeAria": "絞り込みを閉じる",
+    "apply": "適用する"
+  },
+  "shop": {
+    "totalCount": "全<em>{count}</em>件の商品",
+    "totalCountPlain": "全{count}件の商品",
+    "prevPageAria": "前のページ",
+    "nextPageAria": "次のページ"
+  },
+  "product": {
+    "currency": "{amount}ウォン",
+    "discount": "{rate}%割引",
+    "addToCart": "カートに入れる",
+    "soldOut": "在庫切れ",
+    "discontinued": "販売終了",
+    "addToCartFailed": "カートに追加できませんでした",
+    "addedToCart": "カートに追加しました"
+  },
+  "shopMeta": {
+    "all": {
+      "title": "すべての商品",
+      "description": "犬・猫のためのプレミアムフード、おやつ、用品、サプリメント"
+    },
+    "food": {
+      "title": "フード",
+      "description": "犬・猫のためのプレミアムフード"
+    },
+    "treats": {
+      "title": "おやつ",
+      "description": "犬・猫のための健康おやつ"
+    },
+    "supplies": {
+      "title": "用品",
+      "description": "犬・猫のための生活用品"
+    },
+    "supplements": {
+      "title": "サプリメント",
+      "description": "犬・猫のための健康サプリメント"
+    },
+    "dog": {
+      "title": "犬",
+      "description": "犬のためのプレミアムフード、おやつ、用品、サプリメント"
+    },
+    "dogFood": {
+      "title": "犬用フード",
+      "description": "犬のためのプレミアムフード"
+    },
+    "dogTreats": {
+      "title": "犬用おやつ",
+      "description": "犬のための健康おやつ"
+    },
+    "dogSupplies": {
+      "title": "犬用品",
+      "description": "犬のための生活用品"
+    },
+    "dogSupplements": {
+      "title": "犬用サプリメント",
+      "description": "犬のための健康サプリメント"
+    },
+    "cat": {
+      "title": "猫",
+      "description": "猫のためのプレミアムおやつ、用品"
+    },
+    "catTreats": {
+      "title": "猫用おやつ",
+      "description": "猫のための健康おやつ"
+    },
+    "catSupplies": {
+      "title": "猫用品",
+      "description": "猫のための生活用品"
+    }
   }
 }

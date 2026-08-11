@@ -79,7 +79,7 @@ export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerP
                 className="w-full flex items-center justify-between px-4 py-3.5 text-label-md text-on-surface hover:text-primary transition-colors"
                 onClick={() => toggleAnimal(category.key)}
               >
-                {tNav(category.labelKey)}
+                {tNav(category.key)}
                 <span
                   className={`material-symbols-outlined text-[20px] text-on-surface-variant transition-transform duration-200 ${
                     openAnimal === category.key ? 'rotate-180' : ''
@@ -98,7 +98,7 @@ export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerP
                         onClick={onClose}
                       >
                         <span className="text-tertiary text-[12px]">ㄴ</span>
-                        {tNav(item.labelKey)}
+                        {tNav(item.key)}
                       </Link>
                     </li>
                   ))}
@@ -119,7 +119,7 @@ export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerP
               className="px-4 py-3 text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors border-b border-surface-container-high"
               onClick={onClose}
             >
-              {tNav(link.labelKey)}
+              {tNav(link.key)}
             </Link>
           ))}
 
