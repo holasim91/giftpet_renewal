@@ -21,6 +21,26 @@
     "wishlistAria": "お気に入り",
     "cartAria": "カート"
   },
+  "footer": {
+    "tagline": "© 2024 GIFT PET. すべてのペットに幸せをお届けします。",
+    "mobileTagline": "お役立ち情報やストーリー、限定特典をお届けします。",
+    "newsletter": "ニュースレター",
+    "emailPlaceholder": "メールアドレスを入力してください",
+    "emailPlaceholderShort": "メールアドレス",
+    "subscribe": "登録",
+    "subscribeAria": "ニュースレターに登録",
+    "links": "リンク",
+    "customerCare": "カスタマーサポート",
+    "company": "会社情報",
+    "websiteAria": "ウェブサイト",
+    "instagramAria": "Instagram",
+    "about": "会社概要",
+    "contact": "お問い合わせ",
+    "shipping": "配送について",
+    "returns": "交換・返品",
+    "terms": "利用規約",
+    "privacy": "プライバシーポリシー"
+  },
   "drawer": {
     "title": "メニュー",
     "openMenuAria": "メニューを開く",
