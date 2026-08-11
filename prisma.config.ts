@@ -9,7 +9,12 @@
 //
 // 참고: https://pris.ly/d/config-datasource
 
+import { config as loadEnv } from 'dotenv';
 import { defineConfig } from 'prisma/config';
+
+// Prisma CLI는 .env만 자동 로드하므로 .env.local의 DIRECT_URL이 비어 있게 된다.
+// 이게 없으면 `pnpm prisma db push`가 datasource.url 누락으로 실패한다.
+loadEnv({ path: '.env.local', quiet: true });
 
 export default defineConfig({
   schema: './prisma/schema.prisma',
