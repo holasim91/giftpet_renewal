@@ -2,5 +2,32 @@
   "metadata": {
     "title": "GIFT PET",
     "description": "당신의 반려동물을 위한 최고의 선물"
+  },
+  "nav": {
+    "allCategories": "모든 카테고리",
+    "categories": "카테고리",
+    "dog": "강아지",
+    "cat": "고양이",
+    "food": "사료",
+    "treats": "간식",
+    "supplies": "용품",
+    "supplements": "영양제"
+  },
+  "header": {
+    "greeting": "안녕하세요, {name}님",
+    "mypage": "마이페이지",
+    "logout": "로그아웃",
+    "loginAria": "로그인",
+    "wishlistAria": "찜",
+    "cartAria": "장바구니"
+  },
+  "drawer": {
+    "title": "Menu",
+    "openMenuAria": "메뉴 열기",
+    "closeMenuAria": "메뉴 닫기",
+    "navigationAria": "내비게이션 메뉴",
+    "wishlistAria": "찜 목록",
+    "cartAria": "장바구니",
+    "loginOrRegister": "로그인 / 회원가입"
   }
 }

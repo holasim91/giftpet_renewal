@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { NAV_CATEGORIES } from '@/lib/constants';
 
 export default function MegaMenuTrigger() {
+  const t = useTranslations('nav');
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -36,7 +38,7 @@ export default function MegaMenuTrigger() {
         }}
         className="text-label-md tracking-wider uppercase text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 ease-out"
       >
-        모든 카테고리
+        {t('allCategories')}
       </button>
 
       <div
@@ -51,16 +53,16 @@ export default function MegaMenuTrigger() {
       >
         <div className="grid grid-cols-2 gap-8 px-8">
           {NAV_CATEGORIES.map((section) => (
-            <div key={section.heading}>
+            <div key={section.key}>
               <Link
                 href={section.href}
                 className="block text-headline-sm text-on-surface mb-4 hover:text-primary transition-colors"
               >
-                {section.heading}
+                {t(section.labelKey)}
               </Link>
               <ul className="space-y-3">
                 {section.items.map((sub) => (
-                  <li key={sub.label}>
+                  <li key={sub.href}>
                     <Link
                       href={sub.href}
                       className="flex items-center text-body-md text-on-surface-variant hover:text-primary transition-colors"
@@ -68,7 +70,7 @@ export default function MegaMenuTrigger() {
                       <span className="material-symbols-outlined mr-2 text-tertiary">
                         {sub.icon}
                       </span>
-                      {sub.label}
+                      {t(sub.labelKey)}
                     </Link>
                   </li>
                 ))}

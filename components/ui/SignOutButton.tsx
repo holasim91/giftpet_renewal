@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { logoutUser } from '@/actions/auth';
 
 interface SignOutButtonProps {
@@ -8,10 +9,12 @@ interface SignOutButtonProps {
 }
 
 export default function SignOutButton({ className, children }: SignOutButtonProps) {
+  const t = useTranslations('header');
+
   return (
     <form action={logoutUser}>
       <button type="submit" className={className}>
-        {children ?? '로그아웃'}
+        {children ?? t('logout')}
       </button>
     </form>
   );
