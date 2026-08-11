@@ -1,52 +1,17 @@
 'use client';
-import { Link } from '@/i18n/navigation';
-import { usePathname } from '@/i18n/navigation';
 
-interface NavChild {
-  label: string;
-  href: string;
-}
-
-interface NavItem {
-  label: string;
-  href: string;
-  children?: NavChild[];
-}
-
-const ANIMAL_ITEMS: NavItem[] = [
-  {
-    label: '강아지',
-    href: '/shop/dog',
-    children: [
-      { label: '사료', href: '/shop/dog/food' },
-      { label: '간식', href: '/shop/dog/treats' },
-      { label: '용품', href: '/shop/dog/supplies' },
-      { label: '영양제', href: '/shop/dog/supplements' },
-    ],
-  },
-  {
-    label: '고양이',
-    href: '/shop/cat',
-    children: [
-      { label: '간식', href: '/shop/cat/treats' },
-      { label: '용품', href: '/shop/cat/supplies' },
-    ],
-  },
-];
-
-const TYPE_ITEMS: NavItem[] = [
-  { label: '사료', href: '/shop/food' },
-  { label: '간식', href: '/shop/treats' },
-  { label: '용품', href: '/shop/supplies' },
-  { label: '영양제', href: '/shop/supplements' },
-];
+import { useTranslations } from 'next-intl';
+import { Link, usePathname } from '@/i18n/navigation';
+import { NAV_CATEGORIES, PRODUCT_CATEGORIES } from '@/lib/constants';
+import type { NavCategory } from '@/lib/constants';
 
 export default function CategorySidebar() {
+  const t = useTranslations('nav');
   const pathname = usePathname();
 
   const isActive = (href: string) => pathname === href;
-  const isParentActive = (item: NavItem) =>
-    pathname === item.href || (item.children?.some((c) => pathname === c.href) ?? false);
+  const isParentActive = (item: NavCategory) =>
+    pathname === item.href || item.items.some((c) => pathname === c.href);
 
   return (
     <nav className="w-52 flex-shrink-0">
@@ -58,12 +23,12 @@ export default function CategorySidebar() {
             : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
         }`}
       >
-        모든 상품
+        {t('allProducts')}
       </Link>
 
-      <p className="text-label-sm text-tertiary uppercase tracking-widest px-3 mb-2">동물별</p>
+      <p className="text-label-sm text-tertiary uppercase tracking-widest px-3 mb-2">{t('byAnimal')}</p>
       <ul className="mb-6 space-y-0.5">
-        {ANIMAL_ITEMS.map((item) => {
+        {NAV_CATEGORIES.map((item) => {
           const parentActive = isParentActive(item);
           return (
             <li key={item.href}>
@@ -77,11 +42,11 @@ export default function CategorySidebar() {
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                 }`}
               >
-                {item.label}
+                {t(item.key)}
               </Link>
-              {parentActive && item.children && (
+              {parentActive && (
                 <ul className="ml-3 mt-0.5 space-y-0.5 border-l-2 border-outline-variant/50 pl-3">
-                  {item.children.map((child) => (
+                  {item.items.map((child) => (
                     <li key={child.href}>
                       <Link
                         href={child.href}
@@ -91,7 +56,7 @@ export default function CategorySidebar() {
                             : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                         }`}
                       >
-                        {child.label}
+                        {t(child.key)}
                       </Link>
                     </li>
                   ))}
@@ -102,9 +67,9 @@ export default function CategorySidebar() {
         })}
       </ul>
 
-      <p className="text-label-sm text-tertiary uppercase tracking-widest px-3 mb-2">상품 유형</p>
+      <p className="text-label-sm text-tertiary uppercase tracking-widest px-3 mb-2">{t('byType')}</p>
       <ul className="space-y-0.5">
-        {TYPE_ITEMS.map((item) => (
+        {PRODUCT_CATEGORIES.map((item) => (
           <li key={item.href}>
             <Link
               href={item.href}
@@ -114,7 +79,7 @@ export default function CategorySidebar() {
                   : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
               }`}
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           </li>
         ))}

@@ -1,7 +1,7 @@
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Product } from '@/types';
-import { PRODUCT_CATEGORY_LABELS } from '@/types';
 import { getCardBadge, BADGE_STYLES, BADGE_LABEL } from '@/lib/badge';
 import { getDiscountRate } from '@/lib/price';
 import AddToCartButton from '@/components/ui/AddToCartButton';
@@ -11,11 +11,13 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
+  const t = useTranslations('product');
+  const tNav = useTranslations('nav');
   const formattedPrice = product.price.toLocaleString();
   const isDiscontinued = !product.isActive;
   const isSoldByStock = product.stock === 0;
   const cartDisabled = isDiscontinued || isSoldByStock;
-  const disabledLabel = isDiscontinued ? '판매종료' : '품절';
+  const disabledLabel = isDiscontinued ? t('discontinued') : t('soldOut');
 
   const badge = getCardBadge(product);
   const soldOut = isDiscontinued || isSoldByStock;
@@ -69,7 +71,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div className="flex flex-col flex-1 px-1 pb-2 md:px-0 md:pb-0">
           {/* Category label — mobile only */}
           <span className="md:hidden text-label-sm text-on-surface-variant uppercase mb-1">
-            {PRODUCT_CATEGORY_LABELS[product.productCategory]}
+            {tNav(product.productCategory)}
           </span>
 
           {/* Product name */}
@@ -82,20 +84,20 @@ export default function ProductCard({ product }: ProductCardProps) {
             {product.discountPrice ? (
               <div className="flex flex-col">
                 <span className="text-[16px] md:text-headline-sm font-bold text-primary">
-                  {product.discountPrice.toLocaleString()}원
+                  {t('currency', { amount: product.discountPrice.toLocaleString() })}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <span className="text-label-sm text-tertiary line-through">
-                    {formattedPrice}원
+                    {t('currency', { amount: formattedPrice })}
                   </span>
                   <span className="text-label-sm text-primary font-bold">
-                    {getDiscountRate(product.price, product.discountPrice)}% 할인
+                    {t('discount', { rate: getDiscountRate(product.price, product.discountPrice) })}
                   </span>
                 </div>
               </div>
             ) : (
               <span className="text-[16px] md:text-headline-sm text-on-surface font-bold">
-                {formattedPrice}원
+                {t('currency', { amount: formattedPrice })}
               </span>
             )}
 

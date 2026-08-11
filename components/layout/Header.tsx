@@ -9,7 +9,7 @@ import MegaMenuTrigger from '@/components/layout/MegaMenuTrigger';
 
 // GNB 링크 항목 (메가메뉴 제외)
 const NAV_LINK_ITEMS = [
-  ...NAV_CATEGORIES.map((c) => ({ labelKey: c.labelKey, href: c.href })),
+  ...NAV_CATEGORIES.map((c) => ({ key: c.key, href: c.href })),
   ...PRODUCT_CATEGORIES,
 ];
 
@@ -101,7 +101,7 @@ export default async function Header() {
               href={item.href}
               className="text-label-md tracking-wider uppercase text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 ease-out"
             >
-              {tNav(item.labelKey)}
+              {tNav(item.key)}
             </Link>
           ))}
         </nav>

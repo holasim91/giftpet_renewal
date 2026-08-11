@@ -1,31 +1,26 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
+import { NAV_CATEGORIES, PRODUCT_CATEGORIES } from '@/lib/constants';
+import type { AnimalKey, TypeKey } from '@/lib/constants';
 
-const ANIMALS = [
-  { label: '전체', value: null },
-  { label: '강아지', value: 'dog' },
-  { label: '고양이', value: 'cat' },
-] as const;
+type AnimalValue = AnimalKey | null;
+type TypeValue = TypeKey | null;
 
-const TYPES = [
-  { label: '사료', value: 'food' },
-  { label: '간식', value: 'treats' },
-  { label: '용품', value: 'supplies' },
-  { label: '영양제', value: 'supplements' },
-] as const;
-
-type AnimalValue = 'dog' | 'cat' | null;
-type TypeValue = 'food' | 'treats' | 'supplies' | 'supplements' | null;
+const ANIMAL_KEYS = NAV_CATEGORIES.map((c) => c.key);
+const TYPE_KEYS = PRODUCT_CATEGORIES.map((c) => c.key);
 
 // 고양이 전용 서브카테고리: 간식·용품만 존재 (/shop/cat/food 같은 URL 없음)
-const CAT_VALID_TYPES = new Set<string>(['treats', 'supplies']);
+const CAT_VALID_TYPES = new Set<string>(
+  NAV_CATEGORIES.find((c) => c.key === 'cat')?.items.map((i) => i.key) ?? [],
+);
 
 function parsePathname(pathname: string): { animal: AnimalValue; type: TypeValue } {
   const parts = pathname.replace('/shop', '').split('/').filter(Boolean);
-  const animal = (['dog', 'cat'] as const).find((a) => parts.includes(a)) ?? null;
-  const type = (['food', 'treats', 'supplies', 'supplements'] as const).find((t) => parts.includes(t)) ?? null;
+  const animal = ANIMAL_KEYS.find((a) => parts.includes(a)) ?? null;
+  const type = TYPE_KEYS.find((t) => parts.includes(t)) ?? null;
   return { animal, type };
 }
 
@@ -43,6 +38,8 @@ interface FilterDrawerProps {
 }
 
 export default function FilterDrawer({ isOpen, onClose }: FilterDrawerProps) {
+  const t = useTranslations('filter');
+  const tNav = useTranslations('nav');
   const pathname = usePathname();
   const router = useRouter();
 
@@ -82,7 +79,7 @@ export default function FilterDrawer({ isOpen, onClose }: FilterDrawerProps) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="카테고리 필터"
+        aria-label={t('dialogAria')}
         className={`fixed bottom-0 left-0 right-0 z-50 bg-surface rounded-t-2xl shadow-xl transition-transform duration-300 ${
           isOpen ? 'translate-y-0' : 'translate-y-full'
         }`}
@@ -94,10 +91,10 @@ export default function FilterDrawer({ isOpen, onClose }: FilterDrawerProps) {
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-3 border-b border-surface-variant">
-          <h2 className="text-headline-sm text-on-surface">필터</h2>
+          <h2 className="text-headline-sm text-on-surface">{t('title')}</h2>
           <button
             type="button"
-            aria-label="필터 닫기"
+            aria-label={t('closeAria')}
             onClick={onClose}
             className="text-on-surface-variant hover:text-primary transition-colors"
           >
@@ -110,16 +107,23 @@ export default function FilterDrawer({ isOpen, onClose }: FilterDrawerProps) {
 
           {/* 동물별 */}
           <div>
-            <p className="text-label-md text-secondary mb-3">동물별</p>
+            <p className="text-label-md text-secondary mb-3">{tNav('byAnimal')}</p>
             <div className="flex gap-2 flex-wrap">
-              {ANIMALS.map((a) => (
+              <button
+                type="button"
+                onClick={() => setAnimal(null)}
+                className={`${pillBase} ${animal === null ? pillActive : pillInactive}`}
+              >
+                {tNav('all')}
+              </button>
+              {ANIMAL_KEYS.map((key) => (
                 <button
-                  key={String(a.value)}
+                  key={key}
                   type="button"
-                  onClick={() => setAnimal(a.value)}
-                  className={`${pillBase} ${animal === a.value ? pillActive : pillInactive}`}
+                  onClick={() => setAnimal(key)}
+                  className={`${pillBase} ${animal === key ? pillActive : pillInactive}`}
                 >
-                  {a.label}
+                  {tNav(key)}
                 </button>
               ))}
             </div>
@@ -127,23 +131,23 @@ export default function FilterDrawer({ isOpen, onClose }: FilterDrawerProps) {
 
           {/* 상품 유형 */}
           <div>
-            <p className="text-label-md text-secondary mb-3">상품 유형</p>
+            <p className="text-label-md text-secondary mb-3">{tNav('byType')}</p>
             <div className="flex gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => setType(null)}
                 className={`${pillBase} ${type === null ? pillActive : pillInactive}`}
               >
-                전체
+                {tNav('all')}
               </button>
-              {TYPES.map((t) => (
+              {TYPE_KEYS.map((key) => (
                 <button
-                  key={t.value}
+                  key={key}
                   type="button"
-                  onClick={() => setType(t.value)}
-                  className={`${pillBase} ${type === t.value ? pillActive : pillInactive}`}
+                  onClick={() => setType(key)}
+                  className={`${pillBase} ${type === key ? pillActive : pillInactive}`}
                 >
-                  {t.label}
+                  {tNav(key)}
                 </button>
               ))}
             </div>
@@ -157,7 +161,7 @@ export default function FilterDrawer({ isOpen, onClose }: FilterDrawerProps) {
             onClick={handleApply}
             className="w-full h-12 bg-primary-container text-on-primary rounded-xl text-label-md font-bold hover:opacity-90 active:scale-[0.98] transition-all shadow-sm"
           >
-            적용하기
+            {t('apply')}
           </button>
         </div>
       </div>

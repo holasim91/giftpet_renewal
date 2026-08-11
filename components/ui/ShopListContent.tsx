@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, Suspense } from 'react';
+import { useTranslations } from 'next-intl';
 import CategorySidebar from './CategorySidebar';
 import ProductGrid from './ProductGrid';
 import SortBar from './SortBar';
@@ -8,11 +9,16 @@ import FilterDrawer from './FilterDrawer';
 import type { Product } from '@/types';
 
 interface ShopListContentProps {
-  title: string;
+  /** messages의 shopMeta.<titleKey>.title 키 */
+  titleKey: string;
   products: Product[];
 }
 
-export default function ShopListContent({ title, products }: ShopListContentProps) {
+export default function ShopListContent({ titleKey, products }: ShopListContentProps) {
+  const t = useTranslations('shop');
+  const tMeta = useTranslations('shopMeta');
+  const title = tMeta(`${titleKey}.title`);
+  const tFilter = useTranslations('filter');
   const totalCount = products.length;
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
@@ -25,14 +31,17 @@ export default function ShopListContent({ title, products }: ShopListContentProp
         <div className="hidden lg:block text-center">
           <h1 className="text-headline-lg text-on-background mb-4">{title}</h1>
           <p className="text-body-md text-secondary">
-            총 <span className="text-primary font-bold">{totalCount}</span>개 상품
+            {t.rich('totalCount', {
+              count: totalCount,
+              em: (chunks) => <span className="text-primary font-bold">{chunks}</span>,
+            })}
           </p>
         </div>
         {/* Mobile + Tablet (~1023px) */}
         <div className="lg:hidden flex justify-between items-end py-4 border-b border-surface-variant">
           <div>
             <h2 className="text-headline-lg-mobile text-on-surface mb-1">{title}</h2>
-            <p className="text-body-md text-on-surface-variant">총 {totalCount}개 상품</p>
+            <p className="text-body-md text-on-surface-variant">{t('totalCountPlain', { count: totalCount })}</p>
           </div>
           <button
             type="button"
@@ -40,7 +49,7 @@ export default function ShopListContent({ title, products }: ShopListContentProp
             className="flex items-center gap-1 border border-outline-variant rounded-full px-3 py-1.5 text-label-sm text-on-surface hover:bg-surface-container-low transition-colors"
           >
             <span className="material-symbols-outlined text-[16px]">tune</span>
-            필터
+            {tFilter('openAria')}
           </button>
         </div>
       </div>
@@ -72,7 +81,7 @@ export default function ShopListContent({ title, products }: ShopListContentProp
           <div className="flex justify-center items-center gap-2">
             <button
               type="button"
-              aria-label="이전 페이지"
+              aria-label={t('prevPageAria')}
               className="w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-full bg-surface-container hover:bg-surface-variant text-secondary transition-colors disabled:opacity-50"
               disabled
             >
@@ -94,7 +103,7 @@ export default function ShopListContent({ title, products }: ShopListContentProp
             <span className="text-on-surface-variant px-1">...</span>
             <button
               type="button"
-              aria-label="다음 페이지"
+              aria-label={t('nextPageAria')}
               className="w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-full bg-surface-container hover:bg-surface-variant text-secondary transition-colors"
             >
               <span className="material-symbols-outlined text-[20px]">chevron_right</span>

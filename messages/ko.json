@@ -6,6 +6,10 @@
   "nav": {
     "allCategories": "모든 카테고리",
     "categories": "카테고리",
+    "allProducts": "모든 상품",
+    "byAnimal": "동물별",
+    "byType": "상품 유형",
+    "all": "전체",
     "dog": "강아지",
     "cat": "고양이",
     "food": "사료",
@@ -49,5 +53,87 @@
     "wishlistAria": "찜 목록",
     "cartAria": "장바구니",
     "loginOrRegister": "로그인 / 회원가입"
+  },
+  "sort": {
+    "recommended": "추천순",
+    "newest": "신상순",
+    "price_asc": "낮은가격순",
+    "price_desc": "높은가격순"
+  },
+  "filter": {
+    "title": "필터",
+    "openAria": "필터",
+    "dialogAria": "카테고리 필터",
+    "closeAria": "필터 닫기",
+    "apply": "적용하기"
+  },
+  "shop": {
+    "totalCount": "총 <em>{count}</em>개 상품",
+    "totalCountPlain": "총 {count}개 상품",
+    "prevPageAria": "이전 페이지",
+    "nextPageAria": "다음 페이지"
+  },
+  "product": {
+    "currency": "{amount}원",
+    "discount": "{rate}% 할인",
+    "addToCart": "장바구니 담기",
+    "soldOut": "품절",
+    "discontinued": "판매종료",
+    "addToCartFailed": "담기에 실패했습니다",
+    "addedToCart": "장바구니에 추가되었습니다"
+  },
+  "shopMeta": {
+    "all": {
+      "title": "모든 상품",
+      "description": "강아지, 고양이를 위한 프리미엄 사료, 간식, 용품, 영양제"
+    },
+    "food": {
+      "title": "사료",
+      "description": "강아지·고양이를 위한 프리미엄 사료"
+    },
+    "treats": {
+      "title": "간식",
+      "description": "강아지·고양이를 위한 건강 간식"
+    },
+    "supplies": {
+      "title": "용품",
+      "description": "강아지·고양이를 위한 생활 용품"
+    },
+    "supplements": {
+      "title": "영양제",
+      "description": "강아지·고양이를 위한 건강 영양제"
+    },
+    "dog": {
+      "title": "강아지",
+      "description": "강아지를 위한 프리미엄 사료, 간식, 용품, 영양제"
+    },
+    "dogFood": {
+      "title": "강아지 사료",
+      "description": "강아지를 위한 프리미엄 사료"
+    },
+    "dogTreats": {
+      "title": "강아지 간식",
+      "description": "강아지를 위한 건강 간식"
+    },
+    "dogSupplies": {
+      "title": "강아지 용품",
+      "description": "강아지를 위한 생활 용품"
+    },
+    "dogSupplements": {
+      "title": "강아지 영양제",
+      "description": "강아지를 위한 건강 영양제"
+    },
+    "cat": {
+      "title": "고양이",
+      "description": "고양이를 위한 프리미엄 간식, 용품"
+    },
+    "catTreats": {
+      "title": "고양이 간식",
+      "description": "고양이를 위한 건강 간식"
+    },
+    "catSupplies": {
+      "title": "고양이 용품",
+      "description": "고양이를 위한 생활 용품"
+    }
   }
 }
