@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Session } from 'next-auth';
 import SignOutButton from '@/components/ui/SignOutButton';
@@ -16,6 +17,8 @@ interface MobileDrawerProps {
 type AnimalKey = NavCategory['key'];
 
 export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerProps) {
+  const t = useTranslations('drawer');
+  const tNav = useTranslations('nav');
   const displayName = session?.user?.name ?? session?.user?.email?.split('@')[0];
   const [openAnimal, setOpenAnimal] = useState<AnimalKey | null>(null);
 
@@ -38,17 +41,17 @@ export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerP
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="내비게이션 메뉴"
+        aria-label={t('navigationAria')}
         className={`fixed inset-y-0 left-0 w-[280px] bg-surface z-50 transform transition-transform duration-300 flex flex-col shadow-xl ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Drawer Header */}
         <div className="p-4 border-b border-outline-variant flex items-center justify-between">
-          <span className="text-headline-sm text-on-surface">Menu</span>
+          <span className="text-headline-sm text-on-surface">{t('title')}</span>
           <button
             type="button"
-            aria-label="메뉴 닫기"
+            aria-label={t('closeMenuAria')}
             onClick={onClose}
             className="text-on-surface-variant hover:text-primary transition-colors"
           >
@@ -65,7 +68,7 @@ export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerP
             className="px-4 py-3.5 text-label-md text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors border-b border-surface-container-high"
             onClick={onClose}
           >
-            모든 카테고리
+            {tNav('allCategories')}
           </Link>
 
           {/* 동물별 카테고리 — 아코디언 */}
@@ -76,7 +79,7 @@ export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerP
                 className="w-full flex items-center justify-between px-4 py-3.5 text-label-md text-on-surface hover:text-primary transition-colors"
                 onClick={() => toggleAnimal(category.key)}
               >
-                {category.heading}
+                {tNav(category.labelKey)}
                 <span
                   className={`material-symbols-outlined text-[20px] text-on-surface-variant transition-transform duration-200 ${
                     openAnimal === category.key ? 'rotate-180' : ''
@@ -88,14 +91,14 @@ export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerP
               {openAnimal === category.key && (
                 <ul className="pb-2 bg-surface-container-lowest">
                   {category.items.map((item) => (
-                    <li key={item.label}>
+                    <li key={item.href}>
                       <Link
                         href={item.href}
                         className="flex items-center gap-2 pl-7 pr-4 py-2.5 text-body-md text-on-surface-variant hover:text-primary transition-colors"
                         onClick={onClose}
                       >
                         <span className="text-tertiary text-[12px]">ㄴ</span>
-                        {item.label}
+                        {tNav(item.labelKey)}
                       </Link>
                     </li>
                   ))}
@@ -106,17 +109,17 @@ export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerP
 
           {/* 구분선 — 공통 카테고리 */}
           <div className="px-4 pt-4 pb-2">
-            <p className="text-label-sm text-tertiary uppercase tracking-wider">카테고리</p>
+            <p className="text-label-sm text-tertiary uppercase tracking-wider">{tNav('categories')}</p>
           </div>
 
           {PRODUCT_CATEGORIES.map((link) => (
             <Link
-              key={link.label}
+              key={link.href}
               href={link.href}
               className="px-4 py-3 text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors border-b border-surface-container-high"
               onClick={onClose}
             >
-              {link.label}
+              {tNav(link.labelKey)}
             </Link>
           ))}
 
@@ -139,7 +142,7 @@ export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerP
               className="flex items-center space-x-3 hover:text-primary transition-colors"
             >
               <span className="material-symbols-outlined text-on-surface-variant">person</span>
-              <span className="text-body-md text-on-surface">로그인 / 회원가입</span>
+              <span className="text-body-md text-on-surface">{t('loginOrRegister')}</span>
             </Link>
           )}
         </div>

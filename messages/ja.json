@@ -2,5 +2,32 @@
   "metadata": {
     "title": "GIFT PET",
     "description": "あなたのペットのための最高のギフト"
+  },
+  "nav": {
+    "allCategories": "全カテゴリー",
+    "categories": "カテゴリー",
+    "dog": "犬",
+    "cat": "猫",
+    "food": "フード",
+    "treats": "おやつ",
+    "supplies": "用品",
+    "supplements": "サプリメント"
+  },
+  "header": {
+    "greeting": "こんにちは、{name}さん",
+    "mypage": "マイページ",
+    "logout": "ログアウト",
+    "loginAria": "ログイン",
+    "wishlistAria": "お気に入り",
+    "cartAria": "カート"
+  },
+  "drawer": {
+    "title": "メニュー",
+    "openMenuAria": "メニューを開く",
+    "closeMenuAria": "メニューを閉じる",
+    "navigationAria": "ナビゲーションメニュー",
+    "wishlistAria": "お気に入り",
+    "cartAria": "カート",
+    "loginOrRegister": "ログイン / 会員登録"
   }
 }

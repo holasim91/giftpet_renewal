@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Session } from 'next-auth';
 import MobileDrawer from '@/components/layout/MobileDrawer';
@@ -16,6 +17,7 @@ export default function MobileHeaderClient({
   cartCount,
   wishlistCount,
 }: MobileHeaderProps) {
+  const t = useTranslations('drawer');
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
@@ -27,7 +29,7 @@ export default function MobileHeaderClient({
           <div className="flex items-center justify-between w-full">
             <button
               type="button"
-              aria-label="메뉴 열기"
+              aria-label={t('openMenuAria')}
               className="text-on-surface-variant focus:outline-none p-1"
               onClick={() => setDrawerOpen(true)}
             >
@@ -44,7 +46,7 @@ export default function MobileHeaderClient({
             <div className="flex items-center space-x-3 text-on-surface-variant">
               <Link
                 href="/wishlist"
-                aria-label="찜 목록"
+                aria-label={t('wishlistAria')}
                 className="hover:text-primary transition-colors duration-200 ease-out focus:outline-none relative"
               >
                 <span className="material-symbols-outlined">favorite</span>
@@ -56,7 +58,7 @@ export default function MobileHeaderClient({
               </Link>
               <Link
                 href="/cart"
-                aria-label="장바구니"
+                aria-label={t('cartAria')}
                 className="hover:text-primary transition-colors duration-200 ease-out focus:outline-none relative"
               >
                 <span className="material-symbols-outlined">shopping_cart</span>
