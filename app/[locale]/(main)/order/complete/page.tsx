@@ -1,6 +1,6 @@
-import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import Image from 'next/image';
+import { getLocale } from 'next-intl/server';
+import { Link, redirect } from '@/i18n/navigation';
 import { getOrderById } from '@/actions/order';
 import { formatPhone } from '@/lib/format';
 
@@ -9,14 +9,15 @@ export default async function OrderCompletePage({
 }: {
   searchParams: Promise<{ order_id?: string }>;
 }) {
+  const locale = await getLocale();
   const { order_id } = await searchParams;
-  if (!order_id) redirect('/');
+  if (!order_id) redirect({ href: '/', locale });
 
   const result = await getOrderById(order_id);
-  if (!result.success) redirect('/');
+  if (!result.success) redirect({ href: '/', locale });
 
   const order = result.data!;
-  if (order.status === 'PENDING') redirect('/cart');
+  if (order.status === 'PENDING') redirect({ href: '/cart', locale });
 
   const netSubtotal = order.totalAmount - order.shippingFee;
   const originalSubtotal = netSubtotal + order.discountAmount;

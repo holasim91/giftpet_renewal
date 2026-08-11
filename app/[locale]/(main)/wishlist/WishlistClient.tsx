@@ -1,7 +1,7 @@
 'use client';
 
 import { useOptimistic, useState, useTransition } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { addToCart } from '@/actions/cart';
 import { toggleWishlist } from '@/actions/wishlist';
 import { useToast } from '@/components/ui/Toast';

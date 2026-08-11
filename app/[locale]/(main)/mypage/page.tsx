@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
+import { redirect } from '@/i18n/navigation';
 import { auth } from '@/auth';
 import { getShippingAddresses } from '@/actions/shipping';
 import { getOrders } from '@/actions/order';
@@ -12,7 +13,12 @@ export const metadata: Metadata = {
 
 export default async function MypagePage() {
   const session = await auth();
-  if (!session) redirect('/auth/login?callbackUrl=/mypage');
+  if (!session) {
+    redirect({
+      href: { pathname: '/auth/login', query: { callbackUrl: '/mypage' } },
+      locale: await getLocale(),
+    });
+  }
 
   const [initialAddresses, initialOrders, initialReviewedKeys] = await Promise.all([
     getShippingAddresses(),

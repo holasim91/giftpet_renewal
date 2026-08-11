@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import CircularItem from '@/components/ui/CircularItem';
 import type { Product, CircularRecommendation } from '@/types';
 

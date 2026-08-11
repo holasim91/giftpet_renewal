@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { addToCart } from '@/actions/cart';
 import { useToast } from '@/components/ui/Toast';
 import { useWishlist } from '@/components/wishlist/WishlistProvider';

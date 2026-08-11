@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 
 interface ComingSoonProps {
   /** 어떤 페이지인지 표시할 선택적 레이블 (예: "강아지 사료") */
