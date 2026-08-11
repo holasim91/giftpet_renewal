@@ -6,7 +6,7 @@
 
 | 항목 | 선택 | 이유 |
 |---|---|---|
-| 프레임워크 | Next.js 15 (App Router) | create-next-app 기본값 |
+| 프레임워크 | Next.js 16 (App Router) | create-next-app 기본값 |
 | 언어 | TypeScript (strict) | create-next-app 기본값 |
 | 스타일링 | Tailwind CSS v4 | create-next-app 기본값 |
 | 폰트 | next/font (Google Fonts) | 자동 최적화, CLS 방지 |
