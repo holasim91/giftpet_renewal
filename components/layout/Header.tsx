@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { auth } from '@/auth';
 import SignOutButton from '@/components/ui/SignOutButton';
 import { getCartCount } from '@/actions/cart';

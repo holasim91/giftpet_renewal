@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import type { Session } from 'next-auth';
 import SignOutButton from '@/components/ui/SignOutButton';
 import { NAV_CATEGORIES, PRODUCT_CATEGORIES } from '@/lib/constants';

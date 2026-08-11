@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import ProductCard from '@/components/ui/ProductCard';
 import type { Product } from '@/types';
 
