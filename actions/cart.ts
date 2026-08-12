@@ -1,5 +1,7 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
@@ -61,8 +63,9 @@ export async function getCartCount(): Promise<number> {
 }
 
 export async function addToCart(productId: string, quantity = 1): Promise<ActionResult> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     const existing = await prisma.cart.findFirst({
@@ -83,13 +86,14 @@ export async function addToCart(productId: string, quantity = 1): Promise<Action
     revalidatePath('/cart');
     return { success: true };
   } catch {
-    return { success: false, error: '오류가 발생했습니다.' };
+    return { success: false, error: t('generic') };
   }
 }
 
 export async function removeFromCart(cartId: string): Promise<ActionResult> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     await prisma.cart.deleteMany({
@@ -98,13 +102,14 @@ export async function removeFromCart(cartId: string): Promise<ActionResult> {
     revalidatePath('/cart');
     return { success: true };
   } catch {
-    return { success: false, error: '오류가 발생했습니다.' };
+    return { success: false, error: t('generic') };
   }
 }
 
 export async function removeSelectedFromCart(cartIds: string[]): Promise<ActionResult> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     await prisma.cart.deleteMany({
@@ -113,7 +118,7 @@ export async function removeSelectedFromCart(cartIds: string[]): Promise<ActionR
     revalidatePath('/cart');
     return { success: true };
   } catch {
-    return { success: false, error: '오류가 발생했습니다.' };
+    return { success: false, error: t('generic') };
   }
 }
 
@@ -121,9 +126,10 @@ export async function updateCartQuantity(
   cartId: string,
   quantity: number,
 ): Promise<ActionResult> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
-  if (quantity < 1) return { success: false, error: '수량은 1 이상이어야 합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
+  if (quantity < 1) return { success: false, error: t('minQuantity') };
 
   try {
     await prisma.cart.updateMany({
@@ -132,6 +138,6 @@ export async function updateCartQuantity(
     });
     return { success: true };
   } catch {
-    return { success: false, error: '수량 변경에 실패했습니다.' };
+    return { success: false, error: t('quantityUpdateFailed') };
   }
 }

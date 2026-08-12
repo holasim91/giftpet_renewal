@@ -1,5 +1,7 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
@@ -53,8 +55,9 @@ export async function getWishlistedProductIds(): Promise<string[]> {
 export async function toggleWishlist(
   productId: string,
 ): Promise<ActionResult<{ wishlisted: boolean }>> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     const existing = await prisma.wishlist.findUnique({
@@ -73,6 +76,6 @@ export async function toggleWishlist(
     revalidatePath('/wishlist');
     return { success: true, data: { wishlisted: true } };
   } catch {
-    return { success: false, error: '오류가 발생했습니다.' };
+    return { success: false, error: t('generic') };
   }
 }

@@ -1,5 +1,7 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { uploadReviewImage, deleteReviewImage } from '@/lib/image';
@@ -7,6 +9,7 @@ import { revalidatePath } from 'next/cache';
 import type { ActionResult, ReviewForDisplay, ReviewedKey } from '@/types';
 
 export async function getReviews(productId: string): Promise<ReviewForDisplay[]> {
+  const tr = await getTranslations('review');
   const session = await auth();
   const myUserId = session?.user?.id ?? null;
 
@@ -31,7 +34,7 @@ export async function getReviews(productId: string): Promise<ReviewForDisplay[]>
       content: r.content,
       imageUrls: r.imageUrls,
       createdAt: r.createdAt.toISOString(),
-      authorName: r.user.name ?? '익명',
+      authorName: r.user.name ?? tr('anonymous'),
       isMyReview: r.userId === myUserId,
     }));
   } catch {
@@ -46,12 +49,13 @@ export async function createReview(
   content: string,
   imageUrls: string[],
 ): Promise<ActionResult<{ reviewId: string }>> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
-  if (rating < 1 || rating > 5) return { success: false, error: '별점은 1~5 사이여야 합니다.' };
-  if (content.trim().length < 10) return { success: false, error: '리뷰는 최소 10자 이상 작성해주세요.' };
-  if (imageUrls.length > 3) return { success: false, error: '이미지는 최대 3개까지 업로드할 수 있습니다.' };
+  if (rating < 1 || rating > 5) return { success: false, error: t('ratingRange') };
+  if (content.trim().length < 10) return { success: false, error: t('reviewMinLength') };
+  if (imageUrls.length > 3) return { success: false, error: t('maxImages') };
 
   try {
     const order = await prisma.order.findFirst({
@@ -63,8 +67,8 @@ export async function createReview(
       include: { items: { where: { productId }, select: { id: true } } },
     });
 
-    if (!order) return { success: false, error: '리뷰를 작성할 수 없는 주문입니다.' };
-    if (order.items.length === 0) return { success: false, error: '해당 주문에 포함된 상품이 아닙니다.' };
+    if (!order) return { success: false, error: t('notReviewable') };
+    if (order.items.length === 0) return { success: false, error: t('notInOrder') };
 
     const review = await prisma.review.create({
       data: {
@@ -83,21 +87,22 @@ export async function createReview(
     return { success: true, data: { reviewId: review.id } };
   } catch (e) {
     if (e instanceof Error && e.message.includes('Unique constraint')) {
-      return { success: false, error: '이미 리뷰를 작성한 상품입니다.' };
+      return { success: false, error: t('reviewExists') };
     }
-    return { success: false, error: '리뷰 작성 중 오류가 발생했습니다.' };
+    return { success: false, error: t('reviewCreateFailed') };
   }
 }
 
 export async function deleteReview(reviewId: string): Promise<ActionResult> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     const review = await prisma.review.findFirst({
       where: { id: reviewId, userId: session.user.id },
     });
-    if (!review) return { success: false, error: '리뷰를 찾을 수 없습니다.' };
+    if (!review) return { success: false, error: t('reviewNotFound') };
 
     await prisma.review.delete({ where: { id: reviewId } });
 
@@ -107,7 +112,7 @@ export async function deleteReview(reviewId: string): Promise<ActionResult> {
     revalidatePath('/mypage');
     return { success: true };
   } catch {
-    return { success: false, error: '리뷰 삭제 중 오류가 발생했습니다.' };
+    return { success: false, error: t('reviewDeleteFailed') };
   }
 }
 
@@ -198,29 +203,31 @@ export async function getMyReviewedKeys(): Promise<ReviewedKey[]> {
 }
 
 export async function uploadReviewImageAction(formData: FormData): Promise<ActionResult<{ url: string }>> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     const file = formData.get('file') as File | null;
-    if (!file) return { success: false, error: '파일이 없습니다.' };
+    if (!file) return { success: false, error: t('noFile') };
 
     const url = await uploadReviewImage(file, session.user.id);
     return { success: true, data: { url } };
   } catch (e) {
-    const message = e instanceof Error ? e.message : '이미지 업로드 중 오류가 발생했습니다.';
+    const message = e instanceof Error ? e.message : t('imageUploadFailed');
     return { success: false, error: message };
   }
 }
 
 export async function deleteReviewImageAction(url: string): Promise<ActionResult> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     await deleteReviewImage(url);
     return { success: true };
   } catch {
-    return { success: false, error: '이미지 삭제 중 오류가 발생했습니다.' };
+    return { success: false, error: t('imageDeleteFailed') };
   }
 }
