@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useWishlist } from '@/components/wishlist/WishlistProvider';
 
 interface Props {
@@ -13,6 +14,7 @@ export default function WishlistButton({
   className = '',
   iconClassName = 'text-[20px]',
 }: Props) {
+  const t = useTranslations('wishlist');
   const { isWishlisted, toggle } = useWishlist();
   const active = isWishlisted(productId);
 
@@ -26,7 +28,7 @@ export default function WishlistButton({
   return (
     <div
       role="button"
-      aria-label={active ? '찜 해제' : '찜하기'}
+      aria-label={active ? t('remove') : t('add')}
       aria-pressed={active}
       onClick={handleClick}
       className={[

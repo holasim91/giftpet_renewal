@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Image from 'next/image';
 import StarRating from '@/components/review/StarRating';
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function ProductTabs({ product, initialReviews }: Props) {
+  const t = useTranslations('productDetail');
   const [desktopTab, setDesktopTab] = useState(0);
   const [mobileTab, setMobileTab] = useState(0);
   const [reviews, setReviews] = useState<ReviewForDisplay[]>(initialReviews);
@@ -21,13 +23,13 @@ export default function ProductTabs({ product, initialReviews }: Props) {
     : 0;
 
   const DESKTOP_TABS = [
-    'Product Description',
-    `Reviews (${reviews.length})`,
-    'Q&A (0)',
-    'Shipping Info',
-    'Returns/Exchange',
+    t('tabDetail'),
+    t('tabReviews', { count: reviews.length }),
+    t('tabQnaCount', { count: 0 }),
+    t('tabShipping'),
+    t('tabReturns'),
   ];
-  const MOBILE_TABS = ['상세정보', `리뷰 (${reviews.length})`, 'Q&A'];
+  const MOBILE_TABS = [t('tabDetail'), t('tabReviews', { count: reviews.length }), t('tabQna')];
 
   function handleDeleted(id: string) {
     setReviews((prev) => prev.filter((r) => r.id !== id));
@@ -59,7 +61,7 @@ export default function ProductTabs({ product, initialReviews }: Props) {
             <div className="w-full max-w-2xl rounded-xl overflow-hidden shadow-sm bg-surface-container-low">
               <Image
                 src={product.imageUrl}
-                alt="상품 상세 이미지"
+                alt={t('detailImageAlt')}
                 width={672}
                 height={672}
                 className="w-full object-cover"
@@ -81,7 +83,7 @@ export default function ProductTabs({ product, initialReviews }: Props) {
 
         {desktopTab !== 0 && desktopTab !== 1 && (
           <div className="py-20 text-center text-body-md text-on-surface-variant">
-            해당 내용은 준비 중입니다.
+            {t('comingSoon')}
           </div>
         )}
       </div>
@@ -115,7 +117,7 @@ export default function ProductTabs({ product, initialReviews }: Props) {
             <div className="w-full aspect-video bg-surface-container rounded-xl overflow-hidden">
               <Image
                 src={product.imageUrl}
-                alt="상품 상세 이미지"
+                alt={t('detailImageAlt')}
                 width={400}
                 height={225}
                 className="w-full h-full object-cover"
@@ -132,7 +134,7 @@ export default function ProductTabs({ product, initialReviews }: Props) {
 
         {mobileTab === 2 && (
           <div className="py-16 text-center text-body-md text-on-surface-variant">
-            해당 내용은 준비 중입니다.
+            {t('comingSoon')}
           </div>
         )}
       </div>
@@ -149,6 +151,8 @@ function ReviewSection({
   avgRating: number;
   onDeleted: (id: string) => void;
 }) {
+  const t = useTranslations('productDetail');
+
   return (
     <div className="py-8 space-y-6">
       {/* 요약 */}
@@ -158,13 +162,13 @@ function ReviewSection({
         </span>
         <div className="space-y-0.5">
           <StarRating value={Math.round(avgRating)} readonly size="sm" />
-          <p className="text-label-sm text-on-surface-variant">리뷰 {reviews.length}개</p>
+          <p className="text-label-sm text-on-surface-variant">{t('reviewCount', { count: reviews.length })}</p>
         </div>
       </div>
 
       {reviews.length === 0 ? (
         <div className="py-16 text-center text-body-md text-on-surface-variant">
-          아직 리뷰가 없습니다.
+          {t('noReviews')}
         </div>
       ) : (
         <div className="space-y-4">

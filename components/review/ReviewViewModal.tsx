@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import StarRating from './StarRating';
@@ -17,6 +18,8 @@ interface Props {
 }
 
 export default function ReviewViewModal({ reviewId, productName, onClose, onDeleted }: Props) {
+  const t = useTranslations('review');
+  const locale = useLocale();
   const { showToast } = useToast();
   const [review, setReview] = useState<MyReviewDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,7 +40,7 @@ export default function ReviewViewModal({ reviewId, productName, onClose, onDele
     setIsDeleting(false);
     setConfirmOpen(false);
     if (result.success) {
-      showToast('리뷰가 삭제되었습니다.', 'success');
+      showToast(t('deleted'), 'success');
       onDeleted();
     } else {
       showToast(result.error, 'error');
@@ -45,7 +48,7 @@ export default function ReviewViewModal({ reviewId, productName, onClose, onDele
   }
 
   const date = review
-    ? new Date(review.createdAt).toLocaleDateString('ko-KR', {
+    ? new Date(review.createdAt).toLocaleDateString(locale, {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
@@ -69,12 +72,12 @@ export default function ReviewViewModal({ reviewId, productName, onClose, onDele
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-outline-variant/30 shrink-0">
-            <h2 className="text-headline-sm font-bold text-on-surface">내 리뷰</h2>
+            <h2 className="text-headline-sm font-bold text-on-surface">{t('myReview')}</h2>
             <button
               type="button"
               onClick={onClose}
               className="material-symbols-outlined text-tertiary hover:text-on-surface transition-colors"
-              aria-label="닫기"
+              aria-label={t('closeAria')}
             >
               close
             </button>
@@ -84,11 +87,11 @@ export default function ReviewViewModal({ reviewId, productName, onClose, onDele
           <div className="flex flex-col gap-5 px-6 py-5 overflow-y-auto flex-1">
             {isLoading ? (
               <div className="py-16 flex items-center justify-center">
-                <span className="text-body-md text-on-surface-variant">불러오는 중...</span>
+                <span className="text-body-md text-on-surface-variant">{t('loading')}</span>
               </div>
             ) : !review ? (
               <div className="py-16 flex items-center justify-center">
-                <span className="text-body-md text-on-surface-variant">리뷰를 찾을 수 없습니다.</span>
+                <span className="text-body-md text-on-surface-variant">{t('notFound')}</span>
               </div>
             ) : (
               <>
@@ -112,7 +115,7 @@ export default function ReviewViewModal({ reviewId, productName, onClose, onDele
                       >
                         <Image
                           src={url}
-                          alt="리뷰 이미지"
+                          alt={t('imageAlt')}
                           fill
                           className="object-cover"
                           sizes="80px"
@@ -138,14 +141,14 @@ export default function ReviewViewModal({ reviewId, productName, onClose, onDele
               disabled={isLoading || !review}
               className="flex-1 py-3 bg-error text-on-error rounded-lg text-label-md font-semibold hover:opacity-90 transition-opacity disabled:opacity-40"
             >
-              삭제
+              {t('delete')}
             </button>
             <button
               type="button"
               onClick={onClose}
               className="flex-1 py-3 border border-outline-variant rounded-lg text-label-md text-on-surface hover:bg-surface-container-high transition-colors"
             >
-              닫기
+              {t('close')}
             </button>
           </div>
         </div>
@@ -157,8 +160,8 @@ export default function ReviewViewModal({ reviewId, productName, onClose, onDele
 
       <ConfirmModal
         isOpen={confirmOpen}
-        message="리뷰를 삭제하시겠습니까?"
-        confirmLabel="삭제"
+        message={t('confirmDelete')}
+        confirmLabel={t('delete')}
         onConfirm={handleDelete}
         onCancel={() => setConfirmOpen(false)}
         isPending={isDeleting}

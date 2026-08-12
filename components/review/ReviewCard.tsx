@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Image from 'next/image';
 import StarRating from './StarRating';
@@ -15,12 +16,14 @@ interface Props {
 }
 
 export default function ReviewCard({ review, onDeleted }: Props) {
+  const t = useTranslations('review');
+  const locale = useLocale();
   const { showToast } = useToast();
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
 
-  const date = new Date(review.createdAt).toLocaleDateString('ko-KR', {
+  const date = new Date(review.createdAt).toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -32,7 +35,7 @@ export default function ReviewCard({ review, onDeleted }: Props) {
     setIsPending(false);
     setConfirmOpen(false);
     if (result.success) {
-      showToast('리뷰가 삭제되었습니다.', 'success');
+      showToast(t('deleted'), 'success');
       onDeleted(review.id);
     } else {
       showToast(result.error, 'error');
@@ -56,7 +59,7 @@ export default function ReviewCard({ review, onDeleted }: Props) {
               onClick={() => setConfirmOpen(true)}
               className="text-label-sm text-tertiary hover:text-error transition-colors shrink-0"
             >
-              삭제
+              {t('delete')}
             </button>
           )}
         </div>
@@ -72,7 +75,7 @@ export default function ReviewCard({ review, onDeleted }: Props) {
                 onClick={() => setLightboxUrl(url)}
                 className="relative w-20 h-20 rounded-lg overflow-hidden bg-surface-container-low flex-shrink-0 hover:opacity-90 transition-opacity"
               >
-                <Image src={url} alt="리뷰 이미지" fill className="object-cover" sizes="80px" />
+                <Image src={url} alt={t('imageAlt')} fill className="object-cover" sizes="80px" />
               </button>
             ))}
           </div>
@@ -83,8 +86,8 @@ export default function ReviewCard({ review, onDeleted }: Props) {
 
       <ConfirmModal
         isOpen={confirmOpen}
-        message="리뷰를 삭제하시겠습니까?"
-        confirmLabel="삭제"
+        message={t('confirmDelete')}
+        confirmLabel={t('delete')}
         onConfirm={handleDelete}
         onCancel={() => setConfirmOpen(false)}
         isPending={isPending}

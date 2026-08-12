@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import type { Product } from '@/types';
 import { getCardBadge, BADGE_STYLES, BADGE_LABEL } from '@/lib/badge';
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function ProductImages({ product }: Props) {
+  const t = useTranslations('productDetail');
   const [activeThumb, setActiveThumb] = useState(0);
   const thumbnails = [product.imageUrl];
   const badge = getCardBadge(product);
@@ -43,7 +45,7 @@ export default function ProductImages({ product }: Props) {
               >
                 <Image
                   src={thumb}
-                  alt={`썸네일 ${i + 1}`}
+                  alt={t('thumbnailAlt', { index: i + 1 })}
                   width={80}
                   height={80}
                   className={`w-full h-full object-cover ${i !== activeThumb ? 'grayscale' : ''}`}
