@@ -40,7 +40,7 @@ export default async function Header() {
           <div className="w-1/3 flex justify-end items-center gap-6 text-on-surface">
 
             <Suspense fallback={null}>
-              <LocaleSwitcher />
+              <LocaleSwitcher isLoggedIn={!!session} />
             </Suspense>
 
             {/* Person — 비로그인: 아이콘 링크 / 로그인: 드롭다운 */}

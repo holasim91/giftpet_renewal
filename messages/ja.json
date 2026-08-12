@@ -302,7 +302,9 @@
     "newPasswordMismatch": "新しいパスワードが一致しません。",
     "changing": "変更中...",
     "change": "変更する",
-    "unsavedConfirm": "入力中の内容があります。閉じてもよろしいですか？"
+    "unsavedConfirm": "入力中の内容があります。閉じてもよろしいですか？",
+    "language": "言語設定",
+    "languageHint": "ログインしているすべての端末で、選択した言語で表示されます。"
   },
   "shipping": {
     "manage": "お届け先の管理",
