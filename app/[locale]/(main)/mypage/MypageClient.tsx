@@ -3,6 +3,7 @@
 import ProfileCard from '@/components/mypage/ProfileCard';
 import NameChangeForm from '@/components/mypage/NameChangeForm';
 import PasswordModal from '@/components/mypage/PasswordModal';
+import LanguageSection from '@/components/mypage/LanguageSection';
 import ShippingSection from '@/components/mypage/ShippingSection';
 import OrderHistory from '@/components/mypage/OrderHistory';
 import type { ShippingAddress, ReviewedKey } from '@/types';
@@ -30,6 +31,7 @@ export default function MypageClient({
         <div className="lg:col-span-1 flex flex-col gap-6">
           <NameChangeForm initialName={name} />
           <PasswordModal />
+          <LanguageSection />
         </div>
         <div className="lg:col-span-2 flex flex-col gap-6">
           <ShippingSection initialAddresses={initialAddresses} />

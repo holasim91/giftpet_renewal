@@ -129,7 +129,7 @@ export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerP
         {/* Bottom: 언어 전환 + Login / User */}
         <div className="px-4 py-3 border-t border-outline-variant">
           <Suspense fallback={null}>
-            <LocaleSwitcher />
+            <LocaleSwitcher isLoggedIn={!!session} />
           </Suspense>
         </div>
 
