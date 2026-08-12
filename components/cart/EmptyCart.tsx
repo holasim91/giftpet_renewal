@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Product } from '@/types';
 import SuggestionsSection from './SuggestionsSection';
@@ -7,6 +8,8 @@ interface Props {
 }
 
 export default function EmptyCart({ suggestions }: Props) {
+  const t = useTranslations('cart');
+
   return (
     <main className="min-h-[60vh]">
       <div className="flex flex-col items-center justify-center py-20 px-margin-mobile text-center gap-6">
@@ -17,17 +20,17 @@ export default function EmptyCart({ suggestions }: Props) {
         </div>
         <div>
           <h1 className="text-headline-md text-on-surface mb-2">
-            장바구니에 담긴 상품이 없습니다.
+            {t('emptyTitle')}
           </h1>
           <p className="text-body-md text-secondary">
-            GIFT PET의 다양한 상품을 확인하고 장바구니에 담아보세요!
+            {t('emptyDescription')}
           </p>
         </div>
         <Link
           href="/shop"
           className="mt-2 px-8 py-4 bg-primary text-on-primary rounded-lg text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm"
         >
-          쇼핑하러 가기
+          {t('emptyCta')}
         </Link>
       </div>
 

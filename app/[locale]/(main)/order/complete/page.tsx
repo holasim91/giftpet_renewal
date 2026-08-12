@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Link, redirect } from '@/i18n/navigation';
 import { getOrderById } from '@/actions/order';
 import { formatPhone } from '@/lib/format';
@@ -10,6 +10,11 @@ export default async function OrderCompletePage({
   searchParams: Promise<{ order_id?: string }>;
 }) {
   const locale = await getLocale();
+  const t = await getTranslations('orderComplete');
+  const tc = await getTranslations('checkout');
+  const to = await getTranslations('order');
+  const tp = await getTranslations('product');
+  const tCart = await getTranslations('cart');
   const { order_id } = await searchParams;
   if (!order_id) redirect({ href: '/', locale });
 
@@ -22,7 +27,7 @@ export default async function OrderCompletePage({
   const netSubtotal = order.totalAmount - order.shippingFee;
   const originalSubtotal = netSubtotal + order.discountAmount;
   const orderNumber = order.id.slice(0, 8).toUpperCase();
-  const orderDate = new Date(order.createdAt).toLocaleDateString('ko-KR', {
+  const orderDate = new Date(order.createdAt).toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -38,10 +43,10 @@ export default async function OrderCompletePage({
           </span>
         </div>
         <h1 className="text-headline-md md:text-headline-lg font-bold text-on-surface mb-2">
-          주문이 완료되었습니다!
+          {t('title')}
         </h1>
         <p className="text-body-md text-on-surface-variant">
-          주문번호:{' '}
+          {t('orderNumber')}{' '}
           <span className="font-semibold text-on-surface">#{orderNumber}</span>
           <span className="mx-2 text-outline-variant">·</span>
           {orderDate}
@@ -53,19 +58,19 @@ export default async function OrderCompletePage({
         <section className="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-[0px_4px_20px_rgba(0,0,0,0.05)]">
           <h2 className="flex items-center gap-2 text-headline-sm font-semibold mb-4">
             <span className="material-symbols-outlined text-primary text-[18px]">local_shipping</span>
-            배송지 정보
+            {tc('shippingInfo')}
           </h2>
           <div className="space-y-1 text-body-md">
             <p>
-              <span className="text-on-surface-variant mr-3">수령인</span>
+              <span className="text-on-surface-variant mr-3">{tc('recipient')}</span>
               <span className="font-semibold text-on-surface">{order.recipientName}</span>
             </p>
             <p>
-              <span className="text-on-surface-variant mr-3">연락처</span>
+              <span className="text-on-surface-variant mr-3">{tc('phone')}</span>
               <span className="text-on-surface">{order.phone ? formatPhone(order.phone) : '-'}</span>
             </p>
             <p>
-              <span className="text-on-surface-variant mr-3">주소</span>
+              <span className="text-on-surface-variant mr-3">{tc('address')}</span>
               <span className="text-on-surface">
                 {order.address}
                 {order.addressDetail && `, ${order.addressDetail}`}{' '}
@@ -74,7 +79,7 @@ export default async function OrderCompletePage({
             </p>
             {order.deliveryMemo && (
               <p>
-                <span className="text-on-surface-variant mr-3">요청사항</span>
+                <span className="text-on-surface-variant mr-3">{t('memo')}</span>
                 <span className="text-on-surface">{order.deliveryMemo}</span>
               </p>
             )}
@@ -85,9 +90,9 @@ export default async function OrderCompletePage({
         <section className="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-[0px_4px_20px_rgba(0,0,0,0.05)]">
           <h2 className="flex items-center gap-2 text-headline-sm font-semibold mb-4">
             <span className="material-symbols-outlined text-primary text-[18px]">shopping_bag</span>
-            주문 상품
+            {t('orderItems')}
             <span className="text-label-md font-normal text-on-surface-variant ml-1">
-              {order.items.length}건
+              {t('itemCount', { count: order.items.length })}
             </span>
           </h2>
           <div className="space-y-4">
@@ -106,9 +111,9 @@ export default async function OrderCompletePage({
                   <p className="text-label-md font-semibold text-on-surface line-clamp-2">
                     {item.productName}
                   </p>
-                  <p className="text-body-md text-on-surface-variant mt-0.5">수량: {item.quantity}</p>
+                  <p className="text-body-md text-on-surface-variant mt-0.5">{to('quantity', { count: item.quantity })}</p>
                   <p className="text-label-md font-semibold text-primary mt-1">
-                    {(item.price * item.quantity).toLocaleString()}원
+                    {tp('currency', { amount: (item.price * item.quantity).toLocaleString() })}
                   </p>
                 </div>
               </div>
@@ -120,29 +125,29 @@ export default async function OrderCompletePage({
         <section className="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 shadow-[0px_4px_20px_rgba(0,0,0,0.05)]">
           <h2 className="flex items-center gap-2 text-headline-sm font-semibold mb-4">
             <span className="material-symbols-outlined text-primary text-[18px]">payments</span>
-            결제 금액
+            {t('payment')}
           </h2>
           <div className="space-y-3">
             <div className="flex justify-between text-body-md">
-              <span className="text-on-surface-variant">총 상품금액</span>
-              <span className="text-on-surface">{originalSubtotal.toLocaleString()}원</span>
+              <span className="text-on-surface-variant">{to('subtotal')}</span>
+              <span className="text-on-surface">{tp('currency', { amount: originalSubtotal.toLocaleString() })}</span>
             </div>
             <div className="flex justify-between text-body-md">
-              <span className="text-on-surface-variant">배송비</span>
+              <span className="text-on-surface-variant">{to('shippingFee')}</span>
               <span className="text-on-surface">
-                {order.shippingFee === 0 ? '무료' : `${order.shippingFee.toLocaleString()}원`}
+                {order.shippingFee === 0 ? to('free') : tp('currency', { amount: order.shippingFee.toLocaleString() })}
               </span>
             </div>
             {order.discountAmount > 0 && (
               <div className="flex justify-between text-body-md">
-                <span className="text-on-surface-variant">할인금액</span>
-                <span className="text-error">-{order.discountAmount.toLocaleString()}원</span>
+                <span className="text-on-surface-variant">{to('discount')}</span>
+                <span className="text-error">{`-${tp('currency', { amount: order.discountAmount.toLocaleString() })}`}</span>
               </div>
             )}
             <div className="flex justify-between items-end pt-3 border-t border-outline-variant">
-              <span className="text-headline-sm font-semibold text-on-surface">최종 결제금액</span>
+              <span className="text-headline-sm font-semibold text-on-surface">{to('finalPayment')}</span>
               <span className="text-headline-md font-bold text-primary">
-                {order.totalAmount.toLocaleString()}원
+                {tp('currency', { amount: order.totalAmount.toLocaleString() })}
               </span>
             </div>
           </div>
@@ -155,13 +160,13 @@ export default async function OrderCompletePage({
           href="/shop"
           className="flex-1 py-4 text-center rounded-xl border border-outline-variant text-label-md font-semibold text-on-surface hover:bg-surface-container-low transition-colors"
         >
-          쇼핑 계속하기
+          {tCart('continueShopping')}
         </Link>
         <Link
           href="/mypage"
           className="flex-1 py-4 text-center rounded-xl bg-primary text-on-primary text-label-md font-semibold hover:opacity-90 transition-opacity"
         >
-          주문 내역 보기
+          {t('viewOrders')}
         </Link>
       </div>
     </main>

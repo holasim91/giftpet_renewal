@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 import AlertModal from '@/components/ui/AlertModal';
@@ -39,11 +40,15 @@ export default function FilledCart({
   closeStockAlert,
   suggestions,
 }: Props) {
+  const t = useTranslations('cart');
+  const to = useTranslations('order');
+  const tp = useTranslations('product');
+
   return (
     <main className="pb-28 md:pb-0">
       <div className="max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12">
         <h1 className="text-headline-lg-mobile md:text-headline-xl mb-8 md:mb-12">
-          장바구니 ({optimisticItems.length})
+          {t('heading', { count: optimisticItems.length })}
         </h1>
 
         <div className="flex flex-col lg:flex-row gap-gutter">
@@ -60,7 +65,7 @@ export default function FilledCart({
                   className="w-5 h-5 rounded border-outline text-primary focus:ring-primary"
                 />
                 <span className="text-label-md text-on-surface">
-                  전체 선택 ({checked.size}/{activeItems.length})
+                  {t('selectAll', { checked: checked.size, total: activeItems.length })}
                 </span>
               </label>
               <button
@@ -69,7 +74,7 @@ export default function FilledCart({
                 disabled={checked.size === 0 || isSelectedDeleting}
                 className="text-label-md text-secondary hover:text-error transition-colors"
               >
-                선택 삭제
+                {t('deleteSelected')}
               </button>
             </div>
 
@@ -83,9 +88,9 @@ export default function FilledCart({
                   className="rounded border-outline text-primary focus:ring-primary"
                 />
               </div>
-              <div className="flex-1 px-4">상품정보</div>
-              <div className="w-32 text-center">수량</div>
-              <div className="w-32 text-center">상품금액</div>
+              <div className="flex-1 px-4">{t('colProduct')}</div>
+              <div className="w-32 text-center">{t('colQuantity')}</div>
+              <div className="w-32 text-center">{t('colAmount')}</div>
               <div className="w-12" />
             </div>
 
@@ -127,15 +132,15 @@ export default function FilledCart({
                           {item.product.name}
                         </p>
                         {isInactive ? (
-                          <p className="text-label-sm text-error font-medium">판매 종료된 상품입니다</p>
+                          <p className="text-label-sm text-error font-medium">{t('discontinued')}</p>
                         ) : (
                           item.product.discountPrice && (
                             <div className="flex items-center gap-2 mt-0.5">
                               <span className="text-label-sm text-secondary line-through">
-                                {item.product.price.toLocaleString()}원
+                                {tp('currency', { amount: item.product.price.toLocaleString() })}
                               </span>
                               <span className="text-label-sm text-primary font-bold">
-                                {getDiscountRate(item.product.price, item.product.discountPrice)}% 할인
+                                {tp('discount', { rate: getDiscountRate(item.product.price, item.product.discountPrice) })}
                               </span>
                             </div>
                           )
@@ -159,7 +164,7 @@ export default function FilledCart({
                         <span className="text-label-sm text-tertiary">—</span>
                       ) : (
                         <span className="text-headline-sm font-bold">
-                          {(effectivePrice * item.quantity).toLocaleString()}원
+                          {tp('currency', { amount: (effectivePrice * item.quantity).toLocaleString() })}
                         </span>
                       )}
                     </div>
@@ -168,7 +173,7 @@ export default function FilledCart({
                         type="button"
                         onClick={() => handleRemove(item.id)}
                         disabled={deletePendingIds.has(item.id)}
-                        aria-label="삭제"
+                        aria-label={t('deleteAria')}
                         className="text-secondary hover:text-error transition-colors"
                       >
                         <span className="material-symbols-outlined">close</span>
@@ -182,7 +187,7 @@ export default function FilledCart({
                       type="button"
                       onClick={() => handleRemove(item.id)}
                       disabled={deletePendingIds.has(item.id)}
-                      aria-label="삭제"
+                      aria-label={t('deleteAria')}
                       className="absolute top-2 right-2 text-outline hover:text-error transition-colors"
                     >
                       <span className="material-symbols-outlined text-[20px]">close</span>
@@ -216,20 +221,20 @@ export default function FilledCart({
                         {item.product.name}
                       </Link>
                       {isInactive ? (
-                        <p className="text-label-sm text-error font-medium mt-2">판매 종료된 상품입니다</p>
+                        <p className="text-label-sm text-error font-medium mt-2">{t('discontinued')}</p>
                       ) : (
                         <div className="flex items-center justify-between mt-2">
                           <div>
                             <span className="text-headline-sm font-bold text-primary">
-                              {effectivePrice.toLocaleString()}원
+                              {tp('currency', { amount: effectivePrice.toLocaleString() })}
                             </span>
                             {item.product.discountPrice && (
                               <div className="flex items-center gap-1.5 mt-0.5">
                                 <span className="text-label-sm text-tertiary line-through">
-                                  {item.product.price.toLocaleString()}원
+                                  {tp('currency', { amount: item.product.price.toLocaleString() })}
                                 </span>
                                 <span className="text-label-sm text-primary font-bold">
-                                  {getDiscountRate(item.product.price, item.product.discountPrice)}% 할인
+                                  {tp('discount', { rate: getDiscountRate(item.product.price, item.product.discountPrice) })}
                                 </span>
                               </div>
                             )}
@@ -257,13 +262,13 @@ export default function FilledCart({
                 disabled={checked.size === 0 || isSelectedDeleting}
                 className="px-6 py-3 border border-outline-variant rounded-lg text-label-md font-bold hover:bg-surface-container-high transition-colors"
               >
-                선택상품 삭제
+                {t('deleteSelectedLong')}
               </button>
               <Link
                 href="/shop"
                 className="px-6 py-3 border border-outline-variant rounded-lg text-label-md font-bold hover:bg-surface-container-high transition-colors"
               >
-                쇼핑 계속하기
+                {t('continueShopping')}
               </Link>
             </div>
           </div>
@@ -283,26 +288,26 @@ export default function FilledCart({
 
         {/* Mobile: Order summary card */}
         <div className="lg:hidden mt-6 bg-surface-container-low rounded-xl p-6">
-          <h2 className="text-label-md text-on-surface-variant uppercase mb-4">결제 예정 금액</h2>
+          <h2 className="text-label-md text-on-surface-variant uppercase mb-4">{to('estimatedPayment')}</h2>
           <div className="flex flex-col gap-3">
             <div className="flex justify-between text-body-md text-secondary">
-              <span>주문금액</span>
-              <span>{subtotal.toLocaleString()}원</span>
+              <span>{to('orderAmount')}</span>
+              <span>{tp('currency', { amount: subtotal.toLocaleString() })}</span>
             </div>
             <div className="flex justify-between text-body-md text-secondary">
-              <span>배송비</span>
-              <span>{shippingFee.toLocaleString()}원</span>
+              <span>{to('shippingFee')}</span>
+              <span>{tp('currency', { amount: shippingFee.toLocaleString() })}</span>
             </div>
             {discount > 0 && (
               <div className="flex justify-between text-body-md text-primary">
-                <span>상품 할인</span>
-                <span>-{discount.toLocaleString()}원</span>
+                <span>{to('productDiscount')}</span>
+                <span>{`-${tp('currency', { amount: discount.toLocaleString() })}`}</span>
               </div>
             )}
             <div className="mt-2 pt-4 border-t border-outline-variant flex justify-between items-center">
-              <span className="text-headline-sm font-bold">총 결제 금액</span>
+              <span className="text-headline-sm font-bold">{to('totalLong')}</span>
               <span className="text-headline-md font-bold text-primary">
-                {total.toLocaleString()}원
+                {tp('currency', { amount: total.toLocaleString() })}
               </span>
             </div>
           </div>
@@ -316,9 +321,9 @@ export default function FilledCart({
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface-container-lowest border-t border-surface-container-highest px-margin-mobile py-4">
         <div className="flex items-center gap-4 max-w-container mx-auto">
           <div className="flex-shrink-0">
-            <p className="text-label-sm text-secondary">총 {checked.size}건</p>
+            <p className="text-label-sm text-secondary">{t('itemCount', { count: checked.size })}</p>
             <p className="text-headline-sm font-bold text-primary">
-              {total.toLocaleString()}원
+              {tp('currency', { amount: total.toLocaleString() })}
             </p>
           </div>
           <button
@@ -327,7 +332,7 @@ export default function FilledCart({
             disabled={isOrdering}
             className="flex-1 h-14 bg-primary text-on-primary text-headline-sm rounded-xl flex items-center justify-center hover:brightness-110 active:scale-[0.97] transition-all shadow-lg shadow-primary/20 disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {isOrdering ? '처리 중...' : '주문하기'}
+            {isOrdering ? to('processing') : to('placeOrder')}
           </button>
         </div>
       </div>
@@ -336,8 +341,8 @@ export default function FilledCart({
         isOpen={pendingDelete !== null}
         message={
           pendingDelete?.type === 'selected'
-            ? `선택한 ${pendingDelete.count}개 상품을 삭제하시겠습니까?`
-            : '상품을 장바구니에서 삭제하시겠습니까?'
+            ? t('confirmDeleteMany', { count: pendingDelete.count })
+            : t('confirmDeleteOne')
         }
         isPending={isSelectedDeleting || deletePendingIds.size > 0}
         onConfirm={confirmDelete}
@@ -345,7 +350,7 @@ export default function FilledCart({
       />
       <AlertModal
         isOpen={stockAlertOpen}
-        message="구매 가능한 수량을 초과했습니다."
+        message={t('stockExceeded')}
         onClose={closeStockAlert}
       />
     </main>
