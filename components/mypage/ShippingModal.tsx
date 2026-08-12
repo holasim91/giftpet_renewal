@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { addShippingAddress, updateShippingAddress, setDefaultAddress } from '@/actions/shipping';
@@ -40,6 +41,8 @@ interface Props {
 }
 
 export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
+  const t = useTranslations('shipping');
+  const tc = useTranslations('common');
   const { showToast } = useToast();
   const [isPending, startTransition] = useTransition();
   const isEdit = editTarget !== null;
@@ -102,7 +105,7 @@ export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
           if (!defResult.success) { showToast(defResult.error, 'error'); return; }
         }
       }
-      showToast(isEdit ? '배송지가 수정되었습니다.' : '배송지가 추가되었습니다.', 'success');
+      showToast(isEdit ? t('updated') : t('added'), 'success');
       onClose();
     });
   }
@@ -121,12 +124,12 @@ export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-headline-sm flex items-center gap-2">
             <span className="material-symbols-outlined text-primary">local_shipping</span>
-            {isEdit ? '배송지 수정' : '배송지 추가'}
+            {isEdit ? t('edit') : t('add')}
           </h3>
           <button
             onClick={onClose}
             className="text-secondary hover:text-on-surface transition-colors"
-            aria-label="닫기"
+            aria-label={tc('close')}
           >
             <span className="material-symbols-outlined">close</span>
           </button>
@@ -135,11 +138,11 @@ export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {/* 수령인 이름 */}
           <div>
-            <label className="block text-label-sm text-secondary mb-2">수령인 이름</label>
+            <label className="block text-label-sm text-secondary mb-2">{t('recipientName')}</label>
             <input
               type="text"
-              {...register('recipientName', { required: '수령인 이름을 입력해주세요.' })}
-              placeholder="홍길동"
+              {...register('recipientName', { required: t('recipientNameRequired') })}
+              placeholder={t('recipientNamePlaceholder')}
               className="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all text-body-md"
             />
             {errors.recipientName && (
@@ -149,13 +152,13 @@ export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
 
           {/* 연락처 */}
           <div>
-            <label className="block text-label-sm text-secondary mb-2">연락처</label>
+            <label className="block text-label-sm text-secondary mb-2">{t('phone')}</label>
             {(() => {
               const phoneField = register('phone', {
-                required: '연락처를 입력해주세요.',
-                minLength: { value: 9, message: '올바른 전화번호를 입력해주세요.' },
-                maxLength: { value: 11, message: '전화번호는 최대 11자리입니다.' },
-                pattern: { value: /^\d+$/, message: '숫자만 입력 가능합니다.' },
+                required: t('phoneRequired'),
+                minLength: { value: 9, message: t('phoneInvalid') },
+                maxLength: { value: 11, message: t('phoneMaxLength') },
+                pattern: { value: /^\d+$/, message: t('phoneDigitsOnly') },
               });
               return (
                 <input
@@ -178,12 +181,12 @@ export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
 
           {/* 우편번호 + 기본주소 */}
           <div>
-            <label className="block text-label-sm text-secondary mb-2">주소</label>
+            <label className="block text-label-sm text-secondary mb-2">{t('address')}</label>
             <div className="flex gap-2 mb-2">
               <input
                 type="text"
                 {...register('zipCode', { required: true })}
-                placeholder="우편번호"
+                placeholder={t('zipPlaceholder')}
                 readOnly
                 className="w-32 shrink-0 px-4 py-3 bg-surface-container border border-outline-variant rounded-lg text-body-md text-secondary cursor-not-allowed"
               />
@@ -192,28 +195,28 @@ export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
                 onClick={openPostcode}
                 className="px-4 py-3 border border-primary text-primary text-label-md rounded-lg hover:bg-primary-fixed/40 transition-colors whitespace-nowrap"
               >
-                우편번호 찾기
+                {t('findZip')}
               </button>
             </div>
             <input
               type="text"
               {...register('address', { required: true })}
-              placeholder="기본주소"
+              placeholder={t('addressPlaceholder')}
               readOnly
               className="w-full px-4 py-3 bg-surface-container border border-outline-variant rounded-lg text-body-md text-secondary cursor-not-allowed"
             />
             {(errors.zipCode || errors.address) && (
-              <p className="text-label-sm text-error mt-1.5">우편번호 찾기를 이용해주세요.</p>
+              <p className="text-label-sm text-error mt-1.5">{t('zipRequired')}</p>
             )}
           </div>
 
           {/* 상세주소 */}
           <div>
-            <label className="block text-label-sm text-secondary mb-2">상세주소 (선택)</label>
+            <label className="block text-label-sm text-secondary mb-2">{t('addressDetail')}</label>
             <input
               type="text"
               {...register('addressDetail')}
-              placeholder="동/호수, 층 등"
+              placeholder={t('addressDetailPlaceholder')}
               className="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all text-body-md"
             />
           </div>
@@ -225,7 +228,7 @@ export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
               {...register('isDefault')}
               className="w-4 h-4 accent-primary"
             />
-            <span className="text-body-md text-on-surface">기본 배송지로 설정</span>
+            <span className="text-body-md text-on-surface">{t('setDefault')}</span>
           </label>
 
           <div className="flex gap-3 pt-2">
@@ -235,14 +238,14 @@ export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
               disabled={isPending}
               className="flex-1 py-3 border border-outline-variant text-secondary text-label-md rounded-lg hover:bg-surface-container transition-colors disabled:opacity-60"
             >
-              취소
+              {tc('cancel')}
             </button>
             <button
               type="submit"
               disabled={isPending}
               className="flex-1 py-3 bg-primary text-on-primary text-label-md rounded-lg hover:bg-surface-tint active:scale-95 transition-all disabled:opacity-60"
             >
-              {isPending ? '저장 중...' : isEdit ? '수정하기' : '추가하기'}
+              {isPending ? t('saving') : isEdit ? t('update') : t('save')}
             </button>
           </div>
         </form>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
 import { Link } from '@/i18n/navigation';
 import { addToCart } from '@/actions/cart';
@@ -16,6 +17,8 @@ interface Props {
 const isSoldOut = (p: Product) => !p.isActive || p.stock === 0;
 
 export default function WishlistClient({ products }: Props) {
+  const t = useTranslations('wishlist');
+  const tp = useTranslations('product');
   const [optimisticProducts, removeOptimistic] = useOptimistic(
     products,
     (state: Product[], removedId: string) => state.filter((p) => p.id !== removedId),
@@ -54,9 +57,9 @@ export default function WishlistClient({ products }: Props) {
       if (result.success) {
         setChecked((prev) => new Set(prev).add(productId));
         setAddedIds((prev) => new Set(prev).add(productId));
-        showToast('장바구니에 추가되었습니다', 'success');
+        showToast(tp('addedToCart'), 'success');
       } else {
-        showToast('담기에 실패했습니다', 'error');
+        showToast(tp('addToCartFailed'), 'error');
       }
     });
   };
@@ -67,8 +70,8 @@ export default function WishlistClient({ products }: Props) {
     startBulk(async () => {
       const results = await Promise.all(ids.map((id) => addToCart(id, 1)));
       const failed = results.filter((r) => !r.success).length;
-      if (failed === 0) showToast('장바구니에 추가되었습니다', 'success');
-      else showToast(`${failed}개 상품을 담지 못했습니다`, 'error');
+      if (failed === 0) showToast(tp('addedToCart'), 'success');
+      else showToast(t('addFailedCount', { count: failed }), 'error');
     });
   };
 
@@ -82,10 +85,10 @@ export default function WishlistClient({ products }: Props) {
       removeOptimistic(productId);
       const result = await toggleWishlist(productId);
       if (!result.success) {
-        showToast('오류가 발생했습니다', 'error');
+        showToast(t('removeError'), 'error');
       } else {
         removeId(productId);
-        showToast('찜 목록에서 삭제되었습니다', 'success');
+        showToast(t('removed'), 'success');
       }
     });
   };
@@ -97,16 +100,16 @@ export default function WishlistClient({ products }: Props) {
           <span className="material-symbols-outlined text-6xl text-surface-dim">favorite</span>
         </div>
         <div>
-          <h2 className="text-headline-md text-on-surface mb-2">찜한 상품이 없습니다.</h2>
+          <h2 className="text-headline-md text-on-surface mb-2">{t('empty')}</h2>
           <p className="text-body-md text-secondary">
-            GIFT PET의 다양한 상품을 둘러보고 마음에 드는 상품을 찜해보세요!
+            {t('emptyHint')}
           </p>
         </div>
         <Link
           href="/shop"
           className="mt-2 px-8 py-4 bg-primary text-on-primary rounded-lg text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm"
         >
-          쇼핑하러 가기
+          {t('cta')}
         </Link>
       </div>
     );
@@ -125,7 +128,7 @@ export default function WishlistClient({ products }: Props) {
             className="w-5 h-5 rounded border-outline text-primary focus:ring-primary"
           />
           <span className="text-label-md text-on-surface">
-            전체 선택 ({checked.size}/{addableIds.length})
+            {t('selectAll', { checked: checked.size, total: addableIds.length })}
           </span>
         </label>
         <button
@@ -134,7 +137,7 @@ export default function WishlistClient({ products }: Props) {
           disabled={checked.size === 0 || isBulkPending}
           className="px-4 py-2 rounded-lg bg-primary text-on-primary text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          선택 상품 장바구니 담기
+          {t('addSelected')}
         </button>
       </div>
 
@@ -157,7 +160,7 @@ export default function WishlistClient({ products }: Props) {
                     handleRemove(product.id);
                   }}
                   className="absolute top-2 right-2 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-white/80 hover:bg-white transition-colors shadow-sm"
-                  aria-label="찜 해제"
+                  aria-label={t('remove')}
                 >
                   <span className="material-symbols-outlined text-[20px]! text-primary-container icon-fill">
                     favorite
@@ -168,7 +171,7 @@ export default function WishlistClient({ products }: Props) {
               <div className="mt-3 md:px-4 flex items-center gap-3">
                 <input
                   type="checkbox"
-                  aria-label="상품 선택"
+                  aria-label={t('selectAria')}
                   checked={checked.has(product.id)}
                   onChange={() => !soldOut && !addedIds.has(product.id) && toggleOne(product.id)}
                   disabled={soldOut || addedIds.has(product.id)}
@@ -181,7 +184,7 @@ export default function WishlistClient({ products }: Props) {
                   className="flex-1 py-2.5 rounded-lg border border-outline-variant text-on-surface text-label-md flex justify-center items-center gap-1.5 hover:bg-surface-container-low active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
                 >
                   <span className="material-symbols-outlined text-[18px]!">shopping_cart</span>
-                  {soldOut ? '품절' : cardPending ? '담는 중...' : '장바구니 담기'}
+                  {soldOut ? tp('soldOut') : cardPending ? t('adding') : tp('addToCart')}
                 </button>
               </div>
             </ProductCardBase>

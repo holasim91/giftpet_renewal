@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useSession } from 'next-auth/react';
 import { updateUserName } from '@/actions/user';
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function NameChangeForm({ initialName }: Props) {
+  const t = useTranslations('mypage');
   const { showToast } = useToast();
   const { update } = useSession();
   const [nameValue, setNameValue] = useState(initialName);
@@ -22,7 +24,7 @@ export default function NameChangeForm({ initialName }: Props) {
       if (!result.success) {
         showToast(result.error, 'error');
       } else {
-        showToast('이름이 변경되었습니다.', 'success');
+        showToast(t('nameChanged'), 'success');
         await update({ name: nameValue });
       }
     });
@@ -32,11 +34,11 @@ export default function NameChangeForm({ initialName }: Props) {
     <div className="flex-1 bg-surface-container-lowest rounded-xl p-6 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] border border-surface-container">
       <h2 className="text-headline-sm mb-6 flex items-center gap-2">
         <span className="material-symbols-outlined text-primary">settings</span>
-        회원 정보 수정
+        {t('editProfile')}
       </h2>
       <form onSubmit={handleNameSubmit} className="space-y-4">
         <div>
-          <label className="block text-label-sm text-secondary mb-2">이름</label>
+          <label className="block text-label-sm text-secondary mb-2">{t('name')}</label>
           <input
             type="text"
             value={nameValue}
@@ -49,7 +51,7 @@ export default function NameChangeForm({ initialName }: Props) {
           disabled={isNamePending}
           className="w-full bg-primary text-on-primary text-label-md py-3 rounded-lg hover:bg-surface-tint active:scale-95 transition-all disabled:opacity-60"
         >
-          {isNamePending ? '변경 중...' : '이름 변경하기'}
+          {isNamePending ? t('changingName') : t('changeName')}
         </button>
       </form>
     </div>

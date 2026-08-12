@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 interface AlertModalProps {
   isOpen: boolean;
   message: string;
@@ -7,6 +9,7 @@ interface AlertModalProps {
 }
 
 export default function AlertModal({ isOpen, message, onClose }: AlertModalProps) {
+  const t = useTranslations('common');
   return (
     <>
       {/* Overlay */}
@@ -42,7 +45,7 @@ export default function AlertModal({ isOpen, message, onClose }: AlertModalProps
             onClick={onClose}
             className="w-full py-3 bg-primary text-on-primary rounded-lg text-label-md hover:opacity-90 transition-opacity"
           >
-            확인
+            {t('confirm')}
           </button>
         </div>
       </div>

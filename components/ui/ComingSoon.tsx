@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 
 interface ComingSoonProps {
@@ -6,6 +7,7 @@ interface ComingSoonProps {
 }
 
 export default function ComingSoon({ pageLabel }: ComingSoonProps) {
+  const t = useTranslations('comingSoon');
   return (
     <main className="flex-1 flex flex-col items-center justify-center min-h-[70vh] px-margin-mobile text-center">
 
@@ -23,14 +25,14 @@ export default function ComingSoon({ pageLabel }: ComingSoonProps) {
 
       {/* 타이틀 */}
       <h1 className="text-headline-md text-on-surface mb-3">
-        준비 중인 페이지입니다
+        {t('title')}
       </h1>
 
       {/* 설명 */}
       <p className="text-body-md text-on-surface-variant mb-8 max-w-xs leading-relaxed">
-        곧 새로운 서비스로 찾아뵐게요.
+        {t('line1')}
         <br />
-        조금만 기다려주세요.
+        {t('line2')}
       </p>
 
       {/* 홈으로 버튼 */}
@@ -39,7 +41,7 @@ export default function ComingSoon({ pageLabel }: ComingSoonProps) {
         className="inline-flex items-center gap-2 bg-primary-container text-on-primary text-label-md px-6 py-3 rounded-full hover:opacity-90 transition-opacity"
       >
         <span className="material-symbols-outlined text-[18px]">home</span>
-        홈으로 돌아가기
+        {t('home')}
       </Link>
 
     </main>

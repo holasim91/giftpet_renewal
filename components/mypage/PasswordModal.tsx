@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { updateUserPassword } from '@/actions/user';
@@ -12,6 +13,9 @@ type PwFormValues = {
 };
 
 export default function PasswordModal() {
+  const t = useTranslations('mypage');
+  const ta = useTranslations('auth');
+  const tc = useTranslations('common');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [pwError, setPwError] = useState('');
@@ -69,7 +73,7 @@ export default function PasswordModal() {
   function onPwSubmit(data: PwFormValues) {
     setPwError('');
     if (data.newPw !== data.confirmPw) {
-      setPwError('새 비밀번호가 일치하지 않습니다.');
+      setPwError(t('newPasswordMismatch'));
       return;
     }
     startPwTransition(async () => {
@@ -87,13 +91,13 @@ export default function PasswordModal() {
       <div className="bg-surface-container-lowest rounded-xl p-6 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] border border-surface-container">
         <h2 className="text-headline-sm mb-6 flex items-center gap-2">
           <span className="material-symbols-outlined text-primary">lock</span>
-          비밀번호 변경
+          {t('passwordChange')}
         </h2>
         <button
           onClick={openModal}
           className="w-full border border-primary text-primary text-label-md py-3 rounded-lg hover:bg-primary-fixed/40 active:scale-95 transition-all"
         >
-          비밀번호 변경하기
+          {t('passwordChangeBtn')}
         </button>
       </div>
 
@@ -110,12 +114,12 @@ export default function PasswordModal() {
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-headline-sm flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary">lock</span>
-                비밀번호 변경
+                {t('passwordChange')}
               </h3>
               <button
                 onClick={requestClose}
                 className="text-secondary hover:text-on-surface transition-colors"
-                aria-label="닫기"
+                aria-label={tc('close')}
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
@@ -124,7 +128,7 @@ export default function PasswordModal() {
             <form onSubmit={rhfHandleSubmit(onPwSubmit)} className="space-y-4">
               {/* 현재 비밀번호 */}
               <div>
-                <label className="block text-label-sm text-secondary mb-2">현재 비밀번호</label>
+                <label className="block text-label-sm text-secondary mb-2">{t('currentPassword')}</label>
                 <div className="relative">
                   <input
                     type={showCurrentPw ? 'text' : 'password'}
@@ -137,7 +141,7 @@ export default function PasswordModal() {
                     tabIndex={-1}
                     onClick={() => setShowCurrentPw((v) => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors"
-                    aria-label={showCurrentPw ? '비밀번호 숨기기' : '비밀번호 보기'}
+                    aria-label={showCurrentPw ? ta('hidePassword') : ta('showPassword')}
                   >
                     <span className="material-symbols-outlined text-[20px]">
                       {showCurrentPw ? 'visibility_off' : 'visibility'}
@@ -148,15 +152,15 @@ export default function PasswordModal() {
 
               {/* 새 비밀번호 */}
               <div>
-                <label className="block text-label-sm text-secondary mb-2">새 비밀번호</label>
+                <label className="block text-label-sm text-secondary mb-2">{t('newPassword')}</label>
                 <div className="relative">
                   <input
                     type={showNewPw ? 'text' : 'password'}
                     {...register('newPw', {
                       required: true,
-                      minLength: { value: 8, message: '8자 이상 입력해주세요.' },
+                      minLength: { value: 8, message: t('passwordMinLength') },
                     })}
-                    placeholder="8자 이상 입력"
+                    placeholder={t('newPasswordPlaceholder')}
                     className="w-full px-4 py-3 pr-11 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all text-body-md"
                   />
                   <button
@@ -164,7 +168,7 @@ export default function PasswordModal() {
                     tabIndex={-1}
                     onClick={() => setShowNewPw((v) => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors"
-                    aria-label={showNewPw ? '비밀번호 숨기기' : '비밀번호 보기'}
+                    aria-label={showNewPw ? ta('hidePassword') : ta('showPassword')}
                   >
                     <span className="material-symbols-outlined text-[20px]">
                       {showNewPw ? 'visibility_off' : 'visibility'}
@@ -178,12 +182,12 @@ export default function PasswordModal() {
 
               {/* 새 비밀번호 확인 */}
               <div>
-                <label className="block text-label-sm text-secondary mb-2">새 비밀번호 확인</label>
+                <label className="block text-label-sm text-secondary mb-2">{t('confirmNewPassword')}</label>
                 <div className="relative">
                   <input
                     type={showConfirmPw ? 'text' : 'password'}
                     {...register('confirmPw', { required: true })}
-                    placeholder="새 비밀번호 재입력"
+                    placeholder={t('confirmNewPasswordPlaceholder')}
                     className="w-full px-4 py-3 pr-11 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all text-body-md"
                   />
                   <button
@@ -191,7 +195,7 @@ export default function PasswordModal() {
                     tabIndex={-1}
                     onClick={() => setShowConfirmPw((v) => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface transition-colors"
-                    aria-label={showConfirmPw ? '비밀번호 숨기기' : '비밀번호 보기'}
+                    aria-label={showConfirmPw ? ta('hidePassword') : ta('showPassword')}
                   >
                     <span className="material-symbols-outlined text-[20px]">
                       {showConfirmPw ? 'visibility_off' : 'visibility'}
@@ -203,7 +207,7 @@ export default function PasswordModal() {
                     <span className="material-symbols-outlined text-[16px]">
                       {passwordsMatch ? 'check_circle' : 'cancel'}
                     </span>
-                    {passwordsMatch ? '비밀번호가 일치합니다.' : '비밀번호가 일치하지 않습니다.'}
+                    {passwordsMatch ? ta('passwordMatch') : ta('passwordMismatch')}
                   </p>
                 )}
               </div>
@@ -219,14 +223,14 @@ export default function PasswordModal() {
                   disabled={isPwPending}
                   className="flex-1 py-3 border border-outline-variant text-secondary text-label-md rounded-lg hover:bg-surface-container transition-colors disabled:opacity-60"
                 >
-                  취소
+                  {tc('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={isPwPending}
                   className="flex-1 py-3 bg-primary text-on-primary text-label-md rounded-lg hover:bg-surface-tint active:scale-95 transition-all disabled:opacity-60"
                 >
-                  {isPwPending ? '변경 중...' : '변경하기'}
+                  {isPwPending ? t('changing') : t('change')}
                 </button>
               </div>
             </form>
@@ -237,8 +241,8 @@ export default function PasswordModal() {
       {/* 닫기 확인 모달 (입력값 있을 때 모달 밖/X/취소 클릭 시) */}
       <ConfirmModal
         isOpen={isConfirmOpen}
-        message="작성 중인 내용이 있습니다. 닫으시겠습니까?"
-        confirmLabel="닫기"
+        message={t('unsavedConfirm')}
+        confirmLabel={tc('close')}
         onConfirm={closeModal}
         onCancel={() => setIsConfirmOpen(false)}
       />

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { auth } from '@/auth';
 import { getShippingAddresses } from '@/actions/shipping';
@@ -7,9 +7,10 @@ import { getOrders } from '@/actions/order';
 import { getMyReviewedKeys } from '@/actions/review';
 import MypageClient from './MypageClient';
 
-export const metadata: Metadata = {
-  title: '마이페이지 | GIFT PET',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('mypage');
+  return { title: `${t('title')} | GIFT PET` };
+}
 
 export default async function MypagePage() {
   const session = await auth();
