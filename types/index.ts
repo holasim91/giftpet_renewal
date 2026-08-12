@@ -116,16 +116,5 @@ export interface ReviewedKey {
   productId: string;
 }
 
-// ── 카테고리 표시 레이블 ───────────────────────────────────────────────────
-
-export const PRODUCT_CATEGORY_LABELS: Record<ProductCategory, string> = {
-  food: '사료',
-  treats: '간식',
-  supplies: '용품',
-  supplements: '영양제',
-};
-
-export const ANIMAL_CATEGORY_LABELS: Record<AnimalCategory, string> = {
-  dog: '강아지',
-  cat: '고양이',
-};
+// 카테고리 표시 문구는 messages/{locale}.json의 nav.<key>에서 조회한다.
+// (key는 ProductCategory·AnimalCategory 값과 동일)

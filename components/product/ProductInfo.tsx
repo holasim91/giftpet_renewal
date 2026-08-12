@@ -1,5 +1,6 @@
+import { useTranslations } from 'next-intl';
 import type { Product } from '@/types';
-import { PRODUCT_CATEGORY_LABELS, ANIMAL_CATEGORY_LABELS } from '@/types';
+import { SHIPPING_FEE, FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
 import { getCardBadge, BADGE_STYLES, BADGE_LABEL } from '@/lib/badge';
 import { getDiscountRate } from '@/lib/price';
 
@@ -8,14 +9,25 @@ interface Props {
 }
 
 export default function ProductInfo({ product }: Props) {
-  const animalLabel = product.animalCategory
-    ? ANIMAL_CATEGORY_LABELS[product.animalCategory].toUpperCase()
-    : null;
-  const categoryLabel = [animalLabel, product.productCategory.toUpperCase()].filter(Boolean).join(' ');
+  const t = useTranslations('productDetail');
+  const tp = useTranslations('product');
+  const tNav = useTranslations('nav');
 
+  const categoryLabel = [
+    product.animalCategory ? tNav(product.animalCategory) : null,
+    tNav(product.productCategory),
+  ].filter(Boolean).join(' ');
+
+  // 배송비 문구를 상수에서 만들어 SHIPPING_FEE 변경 시 표기가 어긋나지 않게 한다
   const specs = [
-    { label: '배송비', value: '₩3,000 (₩100,000 이상 무료)' },
-    { label: '카테고리', value: categoryLabel },
+    {
+      label: t('shippingFee'),
+      value: t('shippingFeeValue', {
+        fee: tp('currency', { amount: SHIPPING_FEE.toLocaleString() }),
+        threshold: tp('currency', { amount: FREE_SHIPPING_THRESHOLD.toLocaleString() }),
+      }),
+    },
+    { label: t('category'), value: categoryLabel },
   ];
 
   const badge = getCardBadge(product);
@@ -37,18 +49,18 @@ export default function ProductInfo({ product }: Props) {
             {product.discountPrice ? (
               <>
                 <p className="text-headline-md text-primary font-bold">
-                  ₩{product.discountPrice.toLocaleString()}
+                  {tp('currency', { amount: product.discountPrice.toLocaleString() })}
                 </p>
                 <p className="text-body-md text-tertiary line-through">
-                  ₩{product.price.toLocaleString()}
+                  {tp('currency', { amount: product.price.toLocaleString() })}
                 </p>
                 <span className="text-label-md text-primary font-bold">
-                  {getDiscountRate(product.price, product.discountPrice)}% 할인
+                  {tp('discount', { rate: getDiscountRate(product.price, product.discountPrice) })}
                 </span>
               </>
             ) : (
               <p className="text-headline-md text-primary font-bold">
-                ₩{product.price.toLocaleString()}
+                {tp('currency', { amount: product.price.toLocaleString() })}
               </p>
             )}
           </div>
@@ -73,18 +85,18 @@ export default function ProductInfo({ product }: Props) {
           {product.discountPrice ? (
             <>
               <span className="text-headline-lg-mobile font-bold text-primary">
-                ₩{product.discountPrice.toLocaleString()}
+                {tp('currency', { amount: product.discountPrice.toLocaleString() })}
               </span>
               <span className="text-body-md text-tertiary line-through">
-                ₩{product.price.toLocaleString()}
+                {tp('currency', { amount: product.price.toLocaleString() })}
               </span>
               <span className="text-label-md text-primary font-bold">
-                {getDiscountRate(product.price, product.discountPrice)}% 할인
+                {tp('discount', { rate: getDiscountRate(product.price, product.discountPrice) })}
               </span>
             </>
           ) : (
             <span className="text-headline-lg-mobile font-bold text-primary">
-              ₩{product.price.toLocaleString()}
+              {tp('currency', { amount: product.price.toLocaleString() })}
             </span>
           )}
         </div>

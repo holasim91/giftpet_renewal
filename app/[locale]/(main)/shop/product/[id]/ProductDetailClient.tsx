@@ -1,8 +1,8 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Product, ReviewForDisplay } from '@/types';
-import { PRODUCT_CATEGORY_LABELS, ANIMAL_CATEGORY_LABELS } from '@/types';
 import ProductImages from '@/components/product/ProductImages';
 import ProductInfo from '@/components/product/ProductInfo';
 import ProductTabs from '@/components/product/ProductTabs';
@@ -14,7 +14,7 @@ interface Props {
 }
 
 export default function ProductDetailClient({ product, initialReviews }: Props) {
-  const categoryLabelKo = PRODUCT_CATEGORY_LABELS[product.productCategory];
+  const tNav = useTranslations('nav');
 
   return (
     <main className="flex-1 w-full pb-40 md:pb-0">
@@ -27,12 +27,12 @@ export default function ProductDetailClient({ product, initialReviews }: Props) 
           {product.animalCategory && (
             <>
               <Link href={`/shop/${product.animalCategory}`} className="hover:text-primary transition-colors">
-                {ANIMAL_CATEGORY_LABELS[product.animalCategory]}
+                {tNav(product.animalCategory)}
               </Link>
               <span className="material-symbols-outlined text-[16px]">chevron_right</span>
             </>
           )}
-          <span className="text-on-surface">{categoryLabelKo}</span>
+          <span className="text-on-surface">{tNav(product.productCategory)}</span>
         </nav>
 
         {/* 상품 히어로: 데스크톱 2열 그리드 / 모바일 스택 */}

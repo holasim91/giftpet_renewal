@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useEffect } from 'react';
 
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export default function ImageLightbox({ url, onClose }: Props) {
+  const t = useTranslations('review');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
@@ -24,7 +26,7 @@ export default function ImageLightbox({ url, onClose }: Props) {
         type="button"
         className="absolute top-4 right-4 text-inverse-on-surface material-symbols-outlined text-[32px]"
         onClick={onClose}
-        aria-label="닫기"
+        aria-label={t('closeAria')}
       >
         close
       </button>
@@ -34,7 +36,7 @@ export default function ImageLightbox({ url, onClose }: Props) {
       >
         <Image
           src={url}
-          alt="리뷰 이미지 확대"
+          alt={t('imageZoomAlt')}
           fill
           className="object-contain rounded-xl"
           sizes="(max-width: 768px) 100vw, 672px"
