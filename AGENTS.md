@@ -65,7 +65,7 @@
 ## 5. 공통 UI 컴포넌트 사용 규칙
 
 ### Toast (`components/ui/Toast.tsx`)
-- `ToastProvider`는 `app/layout.tsx`에 전역으로 등록되어 있다. 중복 추가 금지.
+- `ToastProvider`는 `app/[locale]/layout.tsx`에 전역으로 등록되어 있다. 중복 추가 금지.
 - 사용법: `'use client'` 컴포넌트 내에서 `const { showToast } = useToast()` 호출 후 `showToast('메시지', 'success' | 'error')`.
 - Server Action 성공/실패 결과는 반드시 Toast로 사용자에게 피드백한다.
 - 서버 컴포넌트에서는 직접 사용 불가. 클라이언트 래퍼를 만든다.
@@ -86,6 +86,7 @@
   - `actions/cart.ts` — 장바구니 CRUD (`getCart`, `getCartCount`, `addToCart`, `removeFromCart`, `removeSelectedFromCart`, `updateCartQuantity`)
   - `actions/product.ts` — 상품 조회 (`getProducts`, `getProductById`, `getNewArrivals`, `getMdPickProducts`)
 - 파일 최상단에 `'use server'` 선언 필수.
+- 사용자에게 보이는 에러 메시지는 하드코딩하지 않는다. `const t = await getTranslations('errors')` 후 `t('키')`로 반환한다 (Server Action도 미들웨어를 타므로 로케일이 적용된다).
 - 인증이 필요한 쓰기 액션은 내부 첫 줄에서 `const session = await auth()`로 세션을 확인하고, 없으면 즉시 early return 또는 에러 반환.
 - 쓰기 액션(`add`, `remove`, `update`) 완료 후 `revalidatePath('/관련경로')` 호출.
 - 새 도메인의 Server Action이 생기면 `actions/도메인.ts`로 신규 파일 생성. 기존 파일에 무관한 로직 혼재 금지.
@@ -97,7 +98,40 @@
 - 인증 구현: NextAuth v5 (beta). 설정은 루트의 `auth.ts`에서 Credentials Provider + JWT 전략.
 - 세션 확인 (서버): `import { auth } from '@/auth'` → `const session = await auth()`.
 - 세션 확인 (클라이언트): Server Action 내부에서 처리하고 결과만 반환. 클라이언트에서 `auth()` 직접 호출 금지.
-- 보호 라우트: `proxy.ts`(미들웨어)가 `/cart/*` 비로그인 접근을 `/auth/login?callbackUrl=...`으로 차단. 새 보호 라우트 추가 시 `proxy.ts`의 matcher에 경로 추가.
+- 보호 라우트: `proxy.ts`(미들웨어)의 `PROTECTED_PATHS` 배열이 비로그인 접근을 `/auth/login?callbackUrl=...`으로 차단한다. 새 보호 라우트 추가 시 이 배열에 경로를 넣는다 (matcher는 이미 전체 경로를 커버한다). 판정은 로케일 접두사를 벗겨낸 경로 기준이라 `/ja/cart`도 함께 막힌다.
 - 비로그인 유저가 클라이언트에서 인증 필요 기능 사용 시: `router.push('/auth/login')`.
 - 로그아웃: `<SignOutButton />` 컴포넌트 사용 (`logoutUser` Server Action이 폼 액션으로 연결됨).
 - 비밀번호 해싱: `bcryptjs`, cost factor 12 (`bcrypt.hash(password, 12)`).
+
+---
+
+## 8. 다국어(i18n) 규칙
+
+한국어(기본) / 일본어 2개 로케일. `next-intl` 사용.
+
+### 절대 하지 말 것
+- 사용자에게 보이는 문자열을 컴포넌트에 하드코딩하지 않는다. `aria-label`·`placeholder`·`alt`·Toast 메시지·유효성 에러도 전부 포함이다.
+- `next/link`의 `Link`, `next/navigation`의 `useRouter`·`usePathname`·`redirect`를 쓰지 않는다. 로케일이 유실된다.
+
+### 문구 추가
+1. `messages/ko.json`과 `messages/ja.json`에 **양쪽 모두** 키를 추가한다. 한쪽만 넣으면 런타임에 터진다.
+2. 컴포넌트에서 `useTranslations('네임스페이스')`로 조회한다. 서버 컴포넌트도 동일하게 쓸 수 있고, `async` 함수에서는 `getTranslations()`를 쓴다.
+3. 값 보간은 `t('키', { count })` 형태. 일부만 강조하려면 `t.rich`를 쓴다.
+
+### 네비게이션
+- `import { Link, useRouter, usePathname, redirect } from '@/i18n/navigation'`
+- `usePathname()`은 로케일 접두사를 **뺀** 경로를 돌려준다. 활성 상태 비교에 그대로 쓰면 된다.
+- `redirect`는 시그니처가 다르다: `redirect({ href: '/cart', locale })`. 로케일은 `getLocale()`로 얻는다.
+- `useSearchParams`·`notFound`는 next-intl이 감싸지 않으므로 `next/navigation`에서 그대로 가져온다.
+
+### 카테고리 라벨
+- `lib/constants.ts`는 `key`만 갖는다. 표시 문구는 `messages`의 `nav.<key>`에 있고 컴포넌트에서 `t()`로 조회한다.
+- `key` 하나가 메시지 키·필터 값·React key를 겸한다. 라벨을 상수에 다시 넣지 않는다.
+
+### 번역하지 않는 것
+- 상품명·상품 설명·리뷰 본문 등 DB 레코드. 일본어 화면에서도 원어로 남는 것이 의도된 동작이다.
+- 언어명(한국어/日本語)은 각 언어 표기를 그대로 쓴다.
+
+### 날짜·통화
+- `toLocaleDateString`에 `'ko-KR'`을 하드코딩하지 않는다. `useLocale()`/`getLocale()` 값을 넘긴다.
+- 금액은 `t('product.currency', { amount })`로 표기한다. `₩` 기호를 직접 쓰지 않는다.

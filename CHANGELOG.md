@@ -5,6 +5,64 @@
 
 ---
 
+## v1.7.0 (2026-08-12)
+
+### 다국어 지원 (한국어 / 일본어)
+
+번역 범위는 **UI 문구만**이다. 상품명·설명·리뷰 본문은 DB 레코드라 스키마 변경이 필요해 제외했다.
+
+**라우팅 · 미들웨어**
+- `next-intl` 4 도입. `next.config.ts`에 플러그인 연결
+- `i18n/routing.ts` — `locales ['ko','ja']`, `defaultLocale 'ko'`, `localePrefix 'as-needed'` (ko는 `/shop`, ja는 `/ja/shop`)
+- `i18n/request.ts` — 요청별 로케일·메시지 결정
+- `i18n/navigation.ts` — `Link`·`useRouter`·`usePathname`·`redirect` 로케일 인지 래퍼
+- `app/` 전체를 `app/[locale]/` 아래로 이동. `app/api`·`app/globals.css`는 루트 유지
+- `app/[locale]/layout.tsx` — `html lang`을 요청 로케일로, `NextIntlClientProvider` 등록, `generateMetadata`로 title·description 조회
+- `proxy.ts` — matcher를 전체 경로로 확장하고 인증 리다이렉트를 보호 경로로 한정. 로케일 접두사를 벗겨낸 경로로 판정하며(`/ja/cart` 차단), 로그인 리다이렉트가 보던 언어를 유지(`/ja/auth/login`)
+- 404 — `not-found.tsx`를 `(main)` 그룹으로 옮기고 `[...rest]` catch-all 추가. 루트 레이아웃이 `[locale]` 안에 있으면 매칭 실패 경로가 스타일 없는 기본 셸로 빠지는 문제 해결
+
+**문구 추출**
+- `messages/{ko,ja}.json` — ko·ja 각 383키. 레이아웃·메인·상품 리스트·상품 상세·리뷰·장바구니·주문·폼·모달·마이페이지·찜 목록
+- `next/link` → next-intl `Link` (24개 파일), `useRouter`·`usePathname` (11개 파일)
+- `redirect` 시그니처 변경 대응 (`redirect({ href, locale })`) — 서버 컴포넌트 3개 + `actions/auth.ts`
+- shop 하위 13개 페이지 — 하드코딩 `metadata`를 `generateMetadata` + `shopMeta` 조회로 교체
+- Server Action 에러 메시지 35종 — `getTranslations('errors')`. `ActionResult` 계약과 호출부는 무변경
+- 날짜 표기 `toLocaleDateString('ko-KR')` 4곳 → 현재 로케일
+
+**언어 설정 저장**
+- `prisma/schema.prisma` — `enum Locale { ko ja }`, `User.lang Locale?` (nullable = 브라우저 언어 따름)
+- `actions/user.ts` `updateUserLocale` — DB 저장 + 쿠키 동기화
+- `actions/auth.ts` — `signIn`을 `redirect: false`로 바꾸고 로그인 성공 후 `User.lang`을 `NEXT_LOCALE` 쿠키로 옮긴 뒤 로케일 인지 리다이렉트. 조회는 인증 성공 이후에만 수행(실패 시에도 조회하면 쿠키 유무로 계정 존재 여부가 드러남)
+- `lib/locale-cookie.ts` 신규
+- `components/layout/LocaleSwitcher.tsx` 신규 — 경로·쿼리 유지한 채 로케일 교체. 헤더·모바일 드로어·마이페이지에서 공용
+- `components/mypage/LanguageSection.tsx` 신규 — 마이페이지 언어 설정 카드
+
+### 카테고리 상수 중복 통합
+- 카테고리 라벨이 `lib/constants.ts`·`CategorySidebar`·`CategoryPills`·`FilterDrawer` 네 곳에 중복돼 있던 것을 `lib/constants.ts` 한 곳으로 통합
+- `NavSubItem`·`NavCategory`의 `label`/`heading`을 `key`로 교체. `key` 하나가 메시지 키·필터 값·React key를 겸한다
+- `CATEGORY_PILLS` 신규 (모바일 칩은 전체 목록이 아닌 큐레이션 부분집합이라 별도 유지)
+- `FilterDrawer`의 고양이 유효 유형도 하드코딩 대신 `NAV_CATEGORIES`에서 도출
+- `types/index.ts`의 `PRODUCT_CATEGORY_LABELS`·`ANIMAL_CATEGORY_LABELS` 제거 (`nav.<key>`로 일원화)
+
+### 기존 불일치 정리 (한국어 화면 변경 포함)
+- Footer 전체가 영어였던 것을 한국어로 번역 (드로어 헤더 `Menu` → `메뉴` 포함)
+- `CategoryPills`의 "건강" → "영양제" (같은 `/shop/supplements`인데 사이드바와 라벨이 달랐음)
+- `ProductCardBase` 퀵버튼 `Add to Cart` → `장바구니 담기`
+- 상품 상세 데스크톱 탭 5종이 영어였던 것을 번역
+- 가격 표기 통일 — 상세 페이지만 `₩28,000` 형식이었던 것을 공통 `product.currency`로
+- 배송비 문구를 `SHIPPING_FEE`·`FREE_SHIPPING_THRESHOLD` 상수에서 생성 (하드코딩 `₩3,000` 제거)
+
+### 문서
+- `README.ja.md` 신규 — README 일본어판. 두 README 상단에 언어 전환 링크
+- `README.md`·`ARCHITECTURE.md` — Next.js 버전 표기 15 → 16 정정 (`package.json`은 `16.2.6`)
+- `ARCHITECTURE.md` — 디렉토리 구조·URL 매핑·다국어 라우팅·미들웨어 체이닝·404 처리 반영
+
+### 빌드 환경
+- `prisma.config.ts` — `.env.local`을 명시적으로 로드. Prisma CLI는 `.env`만 자동 로드해서 README에 적힌 `pnpm prisma db push`가 `datasource.url` 누락으로 실패했다
+- `pnpm-workspace.yaml` — next-intl이 끌어온 `@swc/core`·`@parcel/watcher`의 빌드 스크립트를 `false`로 설정. 승인 대기 상태로 두면 `pnpm install`이 exit 1을 내면서 `pnpm build`가 중단된다
+
+---
+
 ## v1.6.4 (2026-07-18)
 
 ### 메인페이지 신상품 미노출 수정
