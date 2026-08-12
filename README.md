@@ -21,6 +21,7 @@ https://gp-renewal.vercel.app
 | DB | Supabase (PostgreSQL) |
 | ORM | Prisma 7 |
 | 인증 | NextAuth.js v5 (beta) |
+| 다국어 | next-intl 4 (한국어 / 일본어) |
 | 스토리지 | Supabase Storage |
 | 상태관리 | React 19 (useOptimistic, useState) |
 | 폼 | react-hook-form |
@@ -39,6 +40,7 @@ https://gp-renewal.vercel.app
 - **주문/결제** — PENDING → PAID 2단계 플로우, 재고 트랜잭션 처리
 - **주문 내역** — 상태별 표시(준비중/배송중/완료)
 - **상품 리뷰** — 별점, 이미지 최대 3장(WebP 자동 변환), Supabase Storage 업로드, 작성/조회/삭제
+- **다국어 (한국어/일본어)** — URL 기반 라우팅(`/shop`, `/ja/shop`), 헤더·드로어 언어 전환, 로그인 유저는 `User.lang`에 저장해 기기 간 유지
 
 ---
 
@@ -83,6 +85,38 @@ props로 분기하면 불가능한 조합이 열리고 새 케이스마다 카�
 
 → 상태/계산/핸들러를 `useCart`로 분리, CartClient는 JSX만 담당.
 
+### 다국어 설계
+
+**번역 범위: UI 문구만, 상품 데이터는 원어 유지**
+
+상품명·설명·리뷰 본문은 DB 레코드라 번역하려면 `ProductTranslation` 테이블이나 JSON 컬럼이 필요함.
+보여주려는 것은 라우팅·미들웨어·메시지 관리 설계이지 상품 15개 번역이 아니라고 판단.
+
+→ 헤더·버튼·폼·에러 등 UI 문구만 `messages/{ko,ja}.json`으로 분리. 스키마 무변경.
+일본어 화면에서 상품명만 한국어로 남는데, 해외 직구 사이트에서 흔한 패턴이라 어색하지 않음.
+
+**`localePrefix: 'as-needed'`**
+
+한국어는 접두사 없이(`/shop`), 일본어만 `/ja/shop`.
+한국 쇼핑몰이고 일본어가 부가 기능이므로 URL 구조가 그 사실을 반영.
+기존 배포 링크와 문서의 라우트 표도 그대로 유지됨.
+
+**로케일 우선순위: URL > DB > 쿠키 > Accept-Language > ko**
+
+쿠키만 쓰면 기기를 바꿀 때 설정이 따라가지 않고, DB만 쓰면 비로그인 방문자를 처리할 수 없음.
+미들웨어는 Edge에서 도는데 이 프로젝트의 Prisma(`@prisma/adapter-pg`)는 Edge에서 쿼리가 불가.
+
+→ 로그인 시점에 `User.lang`을 `NEXT_LOCALE` 쿠키로 옮기고, 미들웨어는 쿠키만 읽음.
+미들웨어가 DB를 몰라도 되어 로그인/비로그인이 단일 경로로 통합됨.
+`User.lang`은 nullable — `null`은 "아직 안 골랐음"이라 브라우저 언어를 따름.
+
+**Server Action 에러 메시지**
+
+액션이 반환하는 문자열도 로케일을 따라야 함. 에러 키를 반환해 클라이언트에서 번역하는 방법도 있었으나,
+Server Action POST도 미들웨어를 타므로 액션 안에서 `getTranslations()`가 동작하는 것을 먼저 실측 확인.
+
+→ `ActionResult` 계약과 호출부를 전혀 바꾸지 않고 액션 내부만 수정.
+
 ---
 
 ## 디자인 품질
@@ -99,6 +133,7 @@ Impeccable 디자인 스킬로 접근성·디자인 일관성 감사 진행 (13/
 - 상품 옵션 (맛, 사이즈)
 - 리뷰 커서 기반 페이지네이션
 - 구매 후 30일 이내 리뷰 작성 제한
+- 상품 데이터 다국어 (현재는 UI 문구만 번역, 상품명·리뷰는 원어 유지)
 
 ---
 
