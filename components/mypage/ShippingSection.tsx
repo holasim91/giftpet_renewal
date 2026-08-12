@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { deleteShippingAddress, setDefaultAddress } from '@/actions/shipping';
 import { useToast } from '@/components/ui/Toast';
@@ -13,6 +14,8 @@ interface Props {
 }
 
 export default function ShippingSection({ initialAddresses }: Props) {
+  const t = useTranslations('shipping');
+  const tc = useTranslations('common');
   const { showToast } = useToast();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<ShippingAddress | null>(null);
@@ -39,7 +42,7 @@ export default function ShippingSection({ initialAddresses }: Props) {
       if (!result.success) {
         showToast(result.error, 'error');
       } else {
-        showToast('배송지가 삭제되었습니다.', 'success');
+        showToast(t('deleted'), 'success');
       }
       setIsDeleteOpen(false);
       // deleteTarget은 초기화하지 않음 — 모달 페이드아웃 중 수령인 이름 유지
@@ -52,7 +55,7 @@ export default function ShippingSection({ initialAddresses }: Props) {
       if (!result.success) {
         showToast(result.error, 'error');
       } else {
-        showToast('기본 배송지가 변경되었습니다.', 'success');
+        showToast(t('defaultChanged'), 'success');
       }
     });
   }
@@ -64,7 +67,7 @@ export default function ShippingSection({ initialAddresses }: Props) {
         <div className="flex items-start justify-between mb-6">
           <h2 className="text-headline-sm flex items-center gap-2">
             <span className="material-symbols-outlined text-primary">local_shipping</span>
-            배송지 관리
+            {t('manage')}
           </h2>
           <div className="flex flex-col items-end gap-1">
             <button
@@ -73,10 +76,10 @@ export default function ShippingSection({ initialAddresses }: Props) {
               className="flex items-center gap-1 px-4 py-2 bg-primary text-on-primary text-label-md rounded-lg hover:bg-surface-tint active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
             >
               <span className="material-symbols-outlined text-[18px]">add</span>
-              배송지 추가
+              {t('add')}
             </button>
             {atMax && (
-              <p className="text-label-sm text-error">최대 3개까지 등록 가능합니다.</p>
+              <p className="text-label-sm text-error">{t('max')}</p>
             )}
           </div>
         </div>
@@ -87,8 +90,8 @@ export default function ShippingSection({ initialAddresses }: Props) {
             <span className="material-symbols-outlined text-[48px] mb-3 text-tertiary">
               local_shipping
             </span>
-            <p className="text-body-md text-secondary">등록된 배송지가 없습니다.</p>
-            <p className="text-label-sm text-tertiary mt-1">배송지를 추가해보세요.</p>
+            <p className="text-body-md text-secondary">{t('empty')}</p>
+            <p className="text-label-sm text-tertiary mt-1">{t('emptyHint')}</p>
           </div>
         ) : (
           <ul className="space-y-3">
@@ -110,7 +113,7 @@ export default function ShippingSection({ initialAddresses }: Props) {
                       </span>
                       {addr.isDefault && (
                         <span className="px-2 py-0.5 bg-primary text-on-primary text-label-sm rounded shrink-0">
-                          기본
+                          {t('defaultBadge')}
                         </span>
                       )}
                     </div>
@@ -127,7 +130,7 @@ export default function ShippingSection({ initialAddresses }: Props) {
                         disabled={isPending}
                         className="mt-2 text-label-sm text-primary hover:underline disabled:opacity-60"
                       >
-                        기본 배송지로 설정
+                        {t('setDefault')}
                       </button>
                     )}
                   </div>
@@ -138,13 +141,13 @@ export default function ShippingSection({ initialAddresses }: Props) {
                       onClick={() => openEdit(addr)}
                       className="px-3 py-1.5 border border-outline-variant text-secondary text-label-sm rounded-lg hover:bg-surface-container transition-colors"
                     >
-                      수정
+                      {tc('edit')}
                     </button>
                     <button
                       onClick={() => { setDeleteTarget(addr); setIsDeleteOpen(true); }}
                       className="px-3 py-1.5 border border-error/40 text-error text-label-sm rounded-lg hover:bg-error/5 transition-colors"
                     >
-                      삭제
+                      {tc('delete')}
                     </button>
                   </div>
                 </div>
@@ -162,7 +165,7 @@ export default function ShippingSection({ initialAddresses }: Props) {
 
       <ConfirmModal
         isOpen={isDeleteOpen}
-        message={`'${deleteTarget?.recipientName}' 배송지를 삭제하시겠습니까?`}
+        message={t('confirmDelete', { name: deleteTarget?.recipientName ?? '' })}
         isPending={isPending}
         onConfirm={handleDelete}
         onCancel={() => setIsDeleteOpen(false)}

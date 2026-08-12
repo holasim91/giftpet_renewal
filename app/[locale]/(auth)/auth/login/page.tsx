@@ -1,10 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { Link } from '@/i18n/navigation';
 import { loginUser } from '@/actions/auth';
 
 export default function LoginPage() {
+  const t = useTranslations('auth');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -30,13 +32,13 @@ export default function LoginPage() {
         </Link>
 
         <h1 className="text-headline-sm text-on-surface mb-6 text-center">
-          로그인
+          {t('login')}
         </h1>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className="text-label-md text-on-surface">
-              이메일
+              {t('email')}
             </label>
             <input
               id="email"
@@ -55,7 +57,7 @@ export default function LoginPage() {
               htmlFor="password"
               className="text-label-md text-on-surface"
             >
-              비밀번호
+              {t('password')}
             </label>
             <input
               id="password"
@@ -64,7 +66,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
-              placeholder="비밀번호를 입력하세요"
+              placeholder={t('passwordPlaceholder')}
               className="bg-surface-container rounded-lg px-4 py-3 text-body-md text-on-surface placeholder:text-tertiary outline-none focus:ring-2 focus:ring-primary/30"
             />
           </div>
@@ -78,17 +80,17 @@ export default function LoginPage() {
             disabled={isPending}
             className="mt-2 w-full bg-primary-container text-on-primary text-label-md rounded-full py-3 transition-opacity disabled:opacity-50"
           >
-            {isPending ? '로그인 중...' : '로그인'}
+            {isPending ? t('loggingIn') : t('login')}
           </button>
         </form>
 
         <p className="mt-6 text-center text-label-md text-on-surface-variant">
-          계정이 없으신가요?{' '}
+          {t('noAccount')}{' '}
           <Link
             href="/auth/register"
             className="text-primary hover:underline"
           >
-            회원가입
+            {t('register')}
           </Link>
         </p>
       </div>

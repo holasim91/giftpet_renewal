@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 interface ConfirmModalProps {
@@ -15,12 +16,13 @@ interface ConfirmModalProps {
 export default function ConfirmModal({
   isOpen,
   message,
-  confirmLabel = '삭제',
-  cancelLabel = '취소',
+  confirmLabel,
+  cancelLabel,
   isPending = false,
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
+  const t = useTranslations('common');
   const cancelRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
 
@@ -71,7 +73,7 @@ export default function ConfirmModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="삭제 확인"
+        aria-label={t('deleteConfirm')}
         className={[
           'fixed inset-0 z-[9991] flex items-center justify-center px-6',
           'pointer-events-none',
@@ -88,7 +90,7 @@ export default function ConfirmModal({
               : 'opacity-0 scale-95 pointer-events-none',
           ].join(' ')}
         >
-          <h2 className="text-headline-sm font-bold text-on-surface mb-3">삭제 확인</h2>
+          <h2 className="text-headline-sm font-bold text-on-surface mb-3">{t('deleteConfirm')}</h2>
           <p className="text-body-md text-secondary mb-8">{message}</p>
 
           <div className="flex gap-3">
@@ -99,7 +101,7 @@ export default function ConfirmModal({
               disabled={isPending}
               className="flex-1 py-3 border border-outline-variant rounded-lg text-label-md text-on-surface hover:bg-surface-container-high transition-colors disabled:opacity-40"
             >
-              {cancelLabel}
+              {cancelLabel ?? t('cancel')}
             </button>
             <button
               ref={confirmRef}
@@ -108,7 +110,7 @@ export default function ConfirmModal({
               disabled={isPending}
               className="flex-1 py-3 bg-error text-on-error rounded-lg text-label-md hover:opacity-90 transition-opacity disabled:opacity-40"
             >
-              {isPending ? '처리 중...' : confirmLabel}
+              {isPending ? t('processing') : (confirmLabel ?? t('delete'))}
             </button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { Link } from '@/i18n/navigation';
@@ -18,6 +19,7 @@ const baseInput =
   'w-full bg-surface-container rounded-lg px-4 py-3 text-body-md text-on-surface placeholder:text-tertiary outline-none focus:ring-2 focus:ring-primary/30';
 
 export default function RegisterPage() {
+  const t = useTranslations('auth');
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [showPassword, setShowPassword] = useState(false);
@@ -58,24 +60,24 @@ export default function RegisterPage() {
         </Link>
 
         <h1 className="text-headline-sm text-on-surface mb-6 text-center">
-          회원가입
+          {t('register')}
         </h1>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
           {/* 이름 */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="name" className="text-label-md text-on-surface">
-              이름
+              {t('name')}
             </label>
             <input
               id="name"
               type="text"
               autoComplete="name"
-              placeholder="이름을 입력하세요"
+              placeholder={t('namePlaceholder')}
               className={`${baseInput} ${errors.name ? 'ring-2 ring-error/30' : ''}`}
               {...register('name', {
-                required: '이름을 입력해주세요.',
-                minLength: { value: 1, message: '이름을 입력해주세요.' },
+                required: t('nameRequired'),
+                minLength: { value: 1, message: t('nameRequired') },
               })}
             />
             {errors.name && (
@@ -86,7 +88,7 @@ export default function RegisterPage() {
           {/* 이메일 */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className="text-label-md text-on-surface">
-              이메일
+              {t('email')}
             </label>
             <input
               id="email"
@@ -95,10 +97,10 @@ export default function RegisterPage() {
               placeholder="example@email.com"
               className={`${baseInput} ${errors.email ? 'ring-2 ring-error/30' : ''}`}
               {...register('email', {
-                required: '이메일을 입력해주세요.',
+                required: t('emailRequired'),
                 pattern: {
                   value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                  message: '올바른 이메일 형식을 입력해주세요.',
+                  message: t('emailInvalid'),
                 },
               })}
             />
@@ -110,20 +112,20 @@ export default function RegisterPage() {
           {/* 비밀번호 */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="password" className="text-label-md text-on-surface">
-              비밀번호
+              {t('password')}
             </label>
             <div className="relative">
               <input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                placeholder="8자 이상 입력하세요"
+                placeholder={t('passwordPlaceholder8')}
                 className={`${baseInput} pr-11 ${errors.password ? 'ring-2 ring-error/30' : ''}`}
                 {...register('password', {
-                  required: '비밀번호를 입력해주세요.',
+                  required: t('passwordRequired'),
                   minLength: {
                     value: 8,
-                    message: '비밀번호는 8자 이상이어야 합니다.',
+                    message: t('passwordMinLength'),
                   },
                   onChange: () => {
                     if (confirmValue) trigger('confirmPassword');
@@ -134,7 +136,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-tertiary hover:text-on-surface"
-                aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
+                aria-label={showPassword ? t('hidePassword') : t('showPassword')}
               >
                 <span className="material-symbols-outlined text-[20px]">
                   {showPassword ? 'visibility_off' : 'visibility'}
@@ -149,26 +151,26 @@ export default function RegisterPage() {
           {/* 비밀번호 확인 */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="confirmPassword" className="text-label-md text-on-surface">
-              비밀번호 확인
+              {t('confirmPassword')}
             </label>
             <div className="relative">
               <input
                 id="confirmPassword"
                 type={showConfirm ? 'text' : 'password'}
                 autoComplete="new-password"
-                placeholder="비밀번호를 다시 입력하세요"
+                placeholder={t('confirmPasswordPlaceholder')}
                 className={`${baseInput} pr-11 ${errors.confirmPassword ? 'ring-2 ring-error/30' : confirmMatch ? 'ring-2 ring-green-500/30' : ''}`}
                 {...register('confirmPassword', {
-                  required: '비밀번호 확인을 입력해주세요.',
+                  required: t('confirmPasswordRequired'),
                   validate: (value) =>
-                    value === passwordValue || '비밀번호가 일치하지 않습니다.',
+                    value === passwordValue || t('passwordMismatch'),
                 })}
               />
               <button
                 type="button"
                 onClick={() => setShowConfirm((v) => !v)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-tertiary hover:text-on-surface"
-                aria-label={showConfirm ? '비밀번호 숨기기' : '비밀번호 보기'}
+                aria-label={showConfirm ? t('hidePassword') : t('showPassword')}
               >
                 <span className="material-symbols-outlined text-[20px]">
                   {showConfirm ? 'visibility_off' : 'visibility'}
@@ -181,7 +183,7 @@ export default function RegisterPage() {
             {confirmMatch && (
               <p className="text-label-sm text-green-600 flex items-center gap-1">
                 <span className="material-symbols-outlined text-[14px]">check_circle</span>
-                비밀번호가 일치합니다.
+                {t('passwordMatch')}
               </p>
             )}
           </div>
@@ -192,7 +194,7 @@ export default function RegisterPage() {
               <input
                 type="checkbox"
                 className="w-4 h-4 rounded border-outline-variant accent-primary-container"
-                {...register('agreed', { required: '이용약관에 동의해주세요.' })}
+                {...register('agreed', { required: t('termsRequired') })}
               />
               <span className="text-label-md text-on-surface-variant">
                 <Link
@@ -200,17 +202,17 @@ export default function RegisterPage() {
                   className="text-primary hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  이용약관
+                  {t('terms')}
                 </Link>
-                {' 및 '}
+                {t('and')}
                 <Link
                   href="#"
                   className="text-primary hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  개인정보처리방침
+                  {t('privacy')}
                 </Link>
-                에 동의합니다
+                {t('agreeSuffix')}
               </span>
             </label>
             {errors.agreed && (
@@ -223,14 +225,14 @@ export default function RegisterPage() {
             disabled={isPending}
             className="mt-2 w-full bg-primary-container text-on-primary text-label-md rounded-full py-3 transition-opacity disabled:opacity-50"
           >
-            {isPending ? '처리 중...' : '회원가입'}
+            {isPending ? t('processing') : t('register')}
           </button>
         </form>
 
         <p className="mt-6 text-center text-label-md text-on-surface-variant">
-          이미 계정이 있으신가요?{' '}
+          {t('haveAccount')}{' '}
           <Link href="/auth/login" className="text-primary hover:underline">
-            로그인
+            {t('login')}
           </Link>
         </p>
       </div>
