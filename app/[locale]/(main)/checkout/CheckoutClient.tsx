@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { useRouter } from '@/i18n/navigation';
 import Image from 'next/image';
@@ -12,14 +13,6 @@ import { FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
 import type { ShippingAddress } from '@/types';
 
 type Tab = 'saved' | 'new';
-
-const DELIVERY_MEMO_OPTIONS = [
-  '문 앞에 놓아주세요',
-  '경비실에 맡겨주세요',
-  '직접 받겠습니다',
-  '택배함에 넣어주세요',
-  '배송 전 연락 바랍니다',
-];
 
 type NewAddressForm = {
   recipientName: string;
@@ -36,8 +29,14 @@ interface Props {
 }
 
 export default function CheckoutClient({ orderId, order, shippingAddresses }: Props) {
+  const t = useTranslations('checkout');
+  const to = useTranslations('order');
+  const tp = useTranslations('product');
   const router = useRouter();
   const { showToast } = useToast();
+
+  // 배송 요청사항 프리셋은 로케일별 문구라 메시지에서 배열로 가져온다
+  const deliveryMemoOptions = t.raw('memoOptions') as string[];
 
   const defaultTab: Tab = shippingAddresses.length > 0 ? 'saved' : 'new';
   const [activeTab, setActiveTab] = useState<Tab>(defaultTab);
@@ -92,7 +91,7 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
     if (activeTab === 'saved') {
       const selected = shippingAddresses.find((a) => a.id === selectedAddressId);
       if (!selected) {
-        showToast('배송지를 선택해주세요.', 'error');
+        showToast(t('selectAddress'), 'error');
         return;
       }
       processPayment({
@@ -124,7 +123,7 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
   return (
     <main className="flex-grow w-full max-w-container mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12">
       <h1 className="text-headline-md md:text-headline-lg font-bold text-on-surface mb-8">
-        주문/결제
+        {t('title')}
       </h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -136,7 +135,7 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
               <span className="material-symbols-outlined text-primary text-[20px]">
                 local_shipping
               </span>
-              <h2 className="text-headline-sm font-semibold">배송지 정보</h2>
+              <h2 className="text-headline-sm font-semibold">{t('shippingInfo')}</h2>
             </div>
 
             {/* 탭 */}
@@ -152,7 +151,7 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
                       : 'border-transparent text-on-surface-variant hover:text-primary'
                   }`}
                 >
-                  {tab === 'saved' ? '기존 배송지' : '신규 배송지'}
+                  {tab === 'saved' ? t('tabSaved') : t('tabNew')}
                 </button>
               ))}
             </div>
@@ -162,7 +161,7 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
               <div className="space-y-3">
                 {shippingAddresses.length === 0 ? (
                   <p className="py-6 text-center text-body-md text-on-surface-variant">
-                    저장된 배송지가 없습니다.
+                    {t('noSavedAddress')}
                   </p>
                 ) : (
                   shippingAddresses.map((addr) => (
@@ -186,7 +185,7 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
                           {addr.recipientName}
                           {addr.isDefault && (
                             <span className="bg-primary-fixed text-on-primary-fixed-variant px-2 py-0.5 rounded text-[10px]">
-                              기본배송지
+                              {t('defaultBadge')}
                             </span>
                           )}
                         </p>
@@ -210,11 +209,11 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
               <div className="space-y-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className={labelCls}>수령인</label>
+                    <label className={labelCls}>{t('recipient')}</label>
                     <input
-                      {...register('recipientName', { required: '수령인을 입력해주세요.' })}
+                      {...register('recipientName', { required: t('recipientRequired') })}
                       type="text"
-                      placeholder="이름을 입력해주세요"
+                      placeholder={t('recipientPlaceholder')}
                       className={inputCls}
                     />
                     {errors.recipientName && (
@@ -224,13 +223,13 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
                     )}
                   </div>
                   <div>
-                    <label className={labelCls}>연락처</label>
+                    <label className={labelCls}>{t('phone')}</label>
                     <input
                       {...register('phone', {
-                        required: '연락처를 입력해주세요.',
+                        required: t('phoneRequired'),
                         pattern: {
                           value: /^01[0-9]-?\d{3,4}-?\d{4}$/,
-                          message: '올바른 연락처를 입력해주세요.',
+                          message: t('phoneInvalid'),
                         },
                       })}
                       type="tel"
@@ -244,12 +243,12 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
                 </div>
 
                 <div>
-                  <label className={labelCls}>주소</label>
+                  <label className={labelCls}>{t('address')}</label>
                   <div className="flex gap-2 mb-2">
                     <input
                       {...register('zipCode', { required: true })}
                       type="text"
-                      placeholder="우편번호"
+                      placeholder={t('zipPlaceholder')}
                       readOnly
                       className={`${readonlyCls} w-2/5`}
                     />
@@ -258,23 +257,23 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
                       onClick={openPostcode}
                       className="w-3/5 px-4 py-3 bg-secondary-container text-on-secondary-container text-label-md font-semibold rounded-lg hover:opacity-80 transition-opacity"
                     >
-                      주소 찾기
+                      {t('findAddress')}
                     </button>
                   </div>
                   <input
                     {...register('address', { required: true })}
                     type="text"
-                    placeholder="기본 주소"
+                    placeholder={t('addressPlaceholder')}
                     readOnly
                     className={`${readonlyCls} w-full mb-2`}
                   />
                   {(errors.zipCode || errors.address) && !watchedZipCode && (
-                    <p className="mb-2 text-label-sm text-error">주소를 검색해주세요.</p>
+                    <p className="mb-2 text-label-sm text-error">{t('addressRequired')}</p>
                   )}
                   <input
                     {...register('addressDetail')}
                     type="text"
-                    placeholder="상세 주소"
+                    placeholder={t('addressDetailPlaceholder')}
                     className={inputCls}
                   />
                 </div>
@@ -283,20 +282,20 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
 
             {/* 배송 요청사항 */}
             <div className="mt-8 pt-6 border-t border-outline-variant/30">
-              <label className={labelCls}>배송 요청사항</label>
+              <label className={labelCls}>{t('deliveryMemo')}</label>
               <div className="relative">
                 <select
                   value={memoOption}
                   onChange={(e) => setMemoOption(e.target.value)}
                   className="w-full px-4 py-3 rounded-lg border border-outline-variant focus:border-primary focus:outline-none bg-surface-container-lowest text-body-md appearance-none cursor-pointer transition-colors"
                 >
-                  <option value="">선택 안 함</option>
-                  {DELIVERY_MEMO_OPTIONS.map((opt) => (
+                  <option value="">{t('memoNone')}</option>
+                  {deliveryMemoOptions.map((opt) => (
                     <option key={opt} value={opt}>
                       {opt}
                     </option>
                   ))}
-                  <option value="custom">직접 입력</option>
+                  <option value="custom">{t('memoCustom')}</option>
                 </select>
                 <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">
                   expand_more
@@ -307,7 +306,7 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
                   value={customMemo}
                   onChange={(e) => setCustomMemo(e.target.value)}
                   maxLength={50}
-                  placeholder="배송 요청사항을 입력해주세요 (최대 50자)"
+                  placeholder={t('memoPlaceholder')}
                   className="mt-3 w-full px-4 py-3 rounded-lg border border-outline-variant focus:border-primary focus:outline-none bg-surface-container-lowest text-body-md resize-none h-24 transition-colors"
                 />
               )}
@@ -319,7 +318,7 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
         <aside className="lg:col-span-4">
           <div className="sticky top-28 bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/30 overflow-hidden">
             <div className="p-6 bg-surface-container-low">
-              <h2 className="text-headline-sm font-semibold text-on-surface">주문 요약</h2>
+              <h2 className="text-headline-sm font-semibold text-on-surface">{to('summary')}</h2>
             </div>
 
             <div className="p-6 space-y-6">
@@ -341,10 +340,10 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
                         {item.productName}
                       </p>
                       <p className="text-body-md text-on-surface-variant mt-0.5">
-                        수량: {item.quantity}
+                        {to('quantity', { count: item.quantity })}
                       </p>
                       <p className="text-label-md font-semibold text-primary mt-1">
-                        {(item.price * item.quantity).toLocaleString()}원
+                        {tp('currency', { amount: (item.price * item.quantity).toLocaleString() })}
                       </p>
                     </div>
                   </div>
@@ -355,7 +354,7 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
               {order.shippingFee > 0 && remainingForFree > 0 && (
                 <div className="px-3 py-2 bg-primary-fixed rounded-lg">
                   <p className="text-label-sm text-on-primary-fixed-variant text-center">
-                    {remainingForFree.toLocaleString()}원 더 담으면 무료배송
+                    {to('remainingForFree', { amount: remainingForFree.toLocaleString() })}
                   </p>
                 </div>
               )}
@@ -363,22 +362,22 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
               {/* 금액 내역 */}
               <div className="pt-4 border-t border-outline-variant/30 space-y-3">
                 <div className="flex justify-between">
-                  <span className="text-body-md text-on-surface-variant">총 상품금액</span>
+                  <span className="text-body-md text-on-surface-variant">{to('subtotal')}</span>
                   <span className="text-body-md text-on-surface">
-                    {originalSubtotal.toLocaleString()}원
+                    {tp('currency', { amount: originalSubtotal.toLocaleString() })}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-body-md text-on-surface-variant">배송비</span>
+                  <span className="text-body-md text-on-surface-variant">{to('shippingFee')}</span>
                   <span className="text-body-md text-on-surface">
-                    {order.shippingFee === 0 ? '무료' : `${order.shippingFee.toLocaleString()}원`}
+                    {order.shippingFee === 0 ? to('free') : tp('currency', { amount: order.shippingFee.toLocaleString() })}
                   </span>
                 </div>
                 {order.discountAmount > 0 && (
                   <div className="flex justify-between">
-                    <span className="text-body-md text-on-surface-variant">할인금액</span>
+                    <span className="text-body-md text-on-surface-variant">{to('discount')}</span>
                     <span className="text-body-md text-error">
-                      -{order.discountAmount.toLocaleString()}원
+                      {`-${tp('currency', { amount: order.discountAmount.toLocaleString() })}`}
                     </span>
                   </div>
                 )}
@@ -388,10 +387,10 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
               <div className="pt-4 border-t-2 border-outline-variant space-y-4">
                 <div className="flex justify-between items-end">
                   <span className="text-headline-sm font-semibold text-on-surface">
-                    최종 결제금액
+                    {to('finalPayment')}
                   </span>
                   <span className="text-headline-md font-bold text-primary">
-                    {order.totalAmount.toLocaleString()}원
+                    {tp('currency', { amount: order.totalAmount.toLocaleString() })}
                   </span>
                 </div>
                 <button
@@ -401,8 +400,8 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
                   className="w-full py-4 bg-primary text-on-primary text-headline-sm font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100"
                 >
                   {isSubmitting
-                    ? '처리 중...'
-                    : `${order.totalAmount.toLocaleString()}원 결제하기`}
+                    ? to('processing')
+                    : to('payAmount', { amount: order.totalAmount.toLocaleString() })}
                 </button>
               </div>
             </div>

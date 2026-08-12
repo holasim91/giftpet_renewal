@@ -1,6 +1,7 @@
 'use client';
 
 import { useOptimistic, useState, useTransition } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import {
   removeFromCart,
@@ -35,6 +36,7 @@ export function useCart(initialItems: CartItemWithProduct[]) {
   const [stockAlertOpen, setStockAlertOpen] = useState(false);
   const [isOrdering, setIsOrdering] = useState(false);
   const { showToast } = useToast();
+  const t = useTranslations('cart');
 
   const activeItems = optimisticItems.filter((i) => i.product.isActive);
   const selectedItems = optimisticItems.filter((i) => checked.has(i.id));
@@ -87,7 +89,7 @@ export function useCart(initialItems: CartItemWithProduct[]) {
             next.delete(cartId);
             return next;
           });
-          showToast('상품이 삭제되었습니다', 'success');
+          showToast(t('itemDeleted'), 'success');
         } finally {
           setDeletePendingIds((prev) => {
             const next = new Set(prev);
@@ -105,7 +107,7 @@ export function useCart(initialItems: CartItemWithProduct[]) {
           await removeSelectedFromCart(ids);
           setItems((prev) => prev.filter((i) => !ids.includes(i.id)));
           setChecked(new Set());
-          showToast('선택한 상품이 삭제되었습니다', 'success');
+          showToast(t('selectedDeleted'), 'success');
         } finally {
           setIsSelectedDeleting(false);
         }
@@ -115,7 +117,7 @@ export function useCart(initialItems: CartItemWithProduct[]) {
 
   const handleOrder = async () => {
     if (checked.size === 0) {
-      showToast('주문할 상품을 선택해주세요', 'error');
+      showToast(t('selectItemsToOrder'), 'error');
       return;
     }
     const orderItems = selectedItems.map((i) => ({
