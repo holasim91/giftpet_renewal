@@ -82,6 +82,22 @@
     "addToCartFailed": "カートに追加できませんでした",
     "addedToCart": "カートに追加しました"
   },
+  "home": {
+    "heroAlt": "ヒーローバナー",
+    "heroTitle": "ペットに特別なギフトを",
+    "heroSubtitle": "厳選したプレミアムなおもちゃ、おやつ、ケア用品をどうぞ。",
+    "heroTitleMobile": "ペットとの幸せな毎日",
+    "heroSubtitleMobile": "健康でおいしいおやつから、心地よい生活用品まで一か所で。",
+    "shopNow": "ショップを見る",
+    "newArrivals": "新着商品",
+    "viewAll": "すべて見る",
+    "viewAllAria": "新着商品をすべて見る",
+    "viewMore": "新着商品をもっと見る",
+    "mdPick": "MDおすすめ",
+    "mdPickSubtitle": "この季節にぴったりのMD厳選アイテム",
+    "prevAria": "前へ",
+    "nextAria": "次へ"
+  },
   "shopMeta": {
     "all": {
       "title": "すべての商品",

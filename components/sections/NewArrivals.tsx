@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Link } from '@/i18n/navigation';
 import ProductCard from '@/components/ui/ProductCard';
@@ -12,6 +14,7 @@ interface NewArrivalsProps {
 const SCROLL_AMOUNT = 280 + 24; // 카드 너비 + gap-6
 
 export default function NewArrivals({ products }: NewArrivalsProps) {
+  const t = useTranslations('home');
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -103,13 +106,13 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
 
       {/* Section header */}
       <div className="flex justify-between items-center md:items-end mb-4 md:mb-6 px-margin-mobile md:px-0">
-        <h2 className="text-headline-sm md:text-headline-md text-on-surface">신상품</h2>
+        <h2 className="text-headline-sm md:text-headline-md text-on-surface">{t('newArrivals')}</h2>
 
         {/* Desktop: prev/next carousel buttons */}
         <div className="hidden md:flex space-x-2">
           <button
             type="button"
-            aria-label="이전"
+            aria-label={t('prevAria')}
             onClick={() => scroll('left')}
             className={`w-10 h-10 rounded-full border border-surface-container-high flex items-center justify-center hover:border-primary-container hover:text-primary-container transition-all duration-200 ${canScrollLeft ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
           >
@@ -117,7 +120,7 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
           </button>
           <button
             type="button"
-            aria-label="다음"
+            aria-label={t('nextAria')}
             onClick={() => scroll('right')}
             className={`w-10 h-10 rounded-full border border-surface-container-high flex items-center justify-center hover:border-primary-container hover:text-primary-container transition-all duration-200 ${canScrollRight ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
           >
@@ -126,8 +129,8 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
         </div>
 
         {/* Mobile: View All link */}
-        <Link href="/shop" aria-label="신상품 전체 보기" className="md:hidden text-label-sm text-primary hover:underline">
-          전체 보기
+        <Link href="/shop" aria-label={t('viewAllAria')} className="md:hidden text-label-sm text-primary hover:underline">
+          {t('viewAll')}
         </Link>
       </div>
 
@@ -149,7 +152,7 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
         {/* View More card */}
         <Link
           href="/shop"
-          aria-label="신상품 전체 보기"
+          aria-label={t('viewAllAria')}
           className="min-w-[280px] w-[280px] snap-start group cursor-pointer opacity-70 hover:opacity-100 transition-opacity"
         >
           <div className="relative bg-white rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] p-4 transition-all duration-300">
@@ -157,7 +160,7 @@ export default function NewArrivals({ products }: NewArrivalsProps) {
               <span className="material-symbols-outlined text-4xl text-tertiary">more_horiz</span>
             </div>
             <h3 className="text-body-md text-on-surface min-h-[48px] mb-2 font-medium text-center">
-              신상품 더 보기
+              {t('viewMore')}
             </h3>
           </div>
         </Link>

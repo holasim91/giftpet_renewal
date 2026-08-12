@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
@@ -21,6 +23,7 @@ interface MdRecommendationProps {
 }
 
 export default function MdRecommendation({ products }: MdRecommendationProps) {
+  const t = useTranslations('home');
   const items: CircularRecommendation[] = products.map((p, i) => ({
     id: p.id,
     label: p.name,
@@ -116,11 +119,11 @@ export default function MdRecommendation({ products }: MdRecommendationProps) {
       {/* Desktop */}
       <section className="hidden md:block bg-surface-container-lowest py-8 rounded-2xl">
         <div className="flex justify-between items-center mb-8 px-8">
-          <h2 className="text-headline-md text-on-surface">MD 추천</h2>
+          <h2 className="text-headline-md text-on-surface">{t('mdPick')}</h2>
           <div className="flex space-x-2">
             <button
               type="button"
-              aria-label="이전"
+              aria-label={t('prevAria')}
               onClick={() => scroll('left')}
               className={`w-10 h-10 rounded-full border border-surface-container-high flex items-center justify-center hover:border-primary-container hover:text-primary-container transition-all duration-200 ${canScrollLeft ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
             >
@@ -128,7 +131,7 @@ export default function MdRecommendation({ products }: MdRecommendationProps) {
             </button>
             <button
               type="button"
-              aria-label="다음"
+              aria-label={t('nextAria')}
               onClick={() => scroll('right')}
               className={`w-10 h-10 rounded-full border border-surface-container-high flex items-center justify-center hover:border-primary-container hover:text-primary-container transition-all duration-200 ${canScrollRight ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
             >
@@ -157,9 +160,9 @@ export default function MdRecommendation({ products }: MdRecommendationProps) {
       {/* Mobile */}
       <section className="md:hidden py-8 bg-surface-container-lowest">
         <div className="px-margin-mobile mb-4">
-          <h3 className="text-headline-sm text-on-surface">MD 추천</h3>
+          <h3 className="text-headline-sm text-on-surface">{t('mdPick')}</h3>
           <p className="text-body-md text-[14px] text-on-surface-variant mt-1">
-            이 계절에 딱 맞는 MD 엄선 상품
+            {t('mdPickSubtitle')}
           </p>
         </div>
         <div className="pl-margin-mobile flex space-x-6 overflow-x-auto no-scrollbar pb-4 pr-margin-mobile">

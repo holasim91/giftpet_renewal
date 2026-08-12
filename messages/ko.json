@@ -82,6 +82,22 @@
     "addToCartFailed": "담기에 실패했습니다",
     "addedToCart": "장바구니에 추가되었습니다"
   },
+  "home": {
+    "heroAlt": "히어로 배너",
+    "heroTitle": "반려동물에게 특별한 선물을",
+    "heroSubtitle": "엄선된 프리미엄 장난감, 간식, 케어 용품을 만나보세요.",
+    "heroTitleMobile": "반려동물의 행복한 일상",
+    "heroSubtitleMobile": "건강하고 맛있는 간식부터 포근한 생활용품까지 한 곳에서.",
+    "shopNow": "쇼핑하기",
+    "newArrivals": "신상품",
+    "viewAll": "전체 보기",
+    "viewAllAria": "신상품 전체 보기",
+    "viewMore": "신상품 더 보기",
+    "mdPick": "MD 추천",
+    "mdPickSubtitle": "이 계절에 딱 맞는 MD 엄선 상품",
+    "prevAria": "이전",
+    "nextAria": "다음"
+  },
   "shopMeta": {
     "all": {
       "title": "모든 상품",
