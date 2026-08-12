@@ -1,5 +1,7 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
@@ -22,8 +24,9 @@ export async function getShippingAddresses(): Promise<ShippingAddress[]> {
 export async function addShippingAddress(
   data: Omit<ShippingAddress, 'id' | 'userId' | 'isDefault' | 'createdAt'>,
 ): Promise<ActionResult<ShippingAddress>> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     const count = await prisma.shippingAddress.count({
@@ -31,7 +34,7 @@ export async function addShippingAddress(
     });
 
     if (count >= 3) {
-      return { success: false, error: '배송지는 최대 3개까지 등록 가능합니다.' };
+      return { success: false, error: t('maxAddresses') };
     }
 
     const isFirstAddress = count === 0;
@@ -42,7 +45,7 @@ export async function addShippingAddress(
     revalidatePath('/mypage');
     return { success: true, data: address };
   } catch {
-    return { success: false, error: '배송지 추가 중 오류가 발생했습니다.' };
+    return { success: false, error: t('addressCreateFailed') };
   }
 }
 
@@ -50,8 +53,9 @@ export async function updateShippingAddress(
   id: string,
   data: Partial<Omit<ShippingAddress, 'id' | 'userId' | 'isDefault' | 'createdAt'>>,
 ): Promise<ActionResult> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     await prisma.shippingAddress.updateMany({
@@ -62,19 +66,20 @@ export async function updateShippingAddress(
     revalidatePath('/mypage');
     return { success: true };
   } catch {
-    return { success: false, error: '배송지 수정 중 오류가 발생했습니다.' };
+    return { success: false, error: t('addressUpdateFailed') };
   }
 }
 
 export async function deleteShippingAddress(id: string): Promise<ActionResult> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     const target = await prisma.shippingAddress.findFirst({
       where: { id, userId: session.user.id },
     });
-    if (!target) return { success: false, error: '배송지를 찾을 수 없습니다.' };
+    if (!target) return { success: false, error: t('addressNotFound') };
 
     await prisma.shippingAddress.delete({ where: { id } });
 
@@ -94,13 +99,14 @@ export async function deleteShippingAddress(id: string): Promise<ActionResult> {
     revalidatePath('/mypage');
     return { success: true };
   } catch {
-    return { success: false, error: '배송지 삭제 중 오류가 발생했습니다.' };
+    return { success: false, error: t('addressDeleteFailed') };
   }
 }
 
 export async function setDefaultAddress(id: string): Promise<ActionResult> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     await prisma.$transaction([
@@ -117,6 +123,6 @@ export async function setDefaultAddress(id: string): Promise<ActionResult> {
     revalidatePath('/mypage');
     return { success: true };
   } catch {
-    return { success: false, error: '기본 배송지 변경 중 오류가 발생했습니다.' };
+    return { success: false, error: t('defaultAddressFailed') };
   }
 }

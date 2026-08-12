@@ -1,5 +1,7 @@
 'use server';
 
+import { getTranslations } from 'next-intl/server';
+
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { SHIPPING_FEE, FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
@@ -40,8 +42,9 @@ export type ShippingData = {
 export async function createPendingOrder(
   items: { productId: string; quantity: number }[],
 ): Promise<ActionResult<{ orderId: string }>> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     const products = await prisma.product.findMany({
@@ -53,7 +56,7 @@ export async function createPendingOrder(
     let discountAmount = 0;
     for (const item of items) {
       const product = products.find((p) => p.id === item.productId);
-      if (!product) return { success: false, error: '상품을 찾을 수 없습니다.' };
+      if (!product) return { success: false, error: t('productNotFound') };
       subtotal += (product.discountPrice ?? product.price) * item.quantity;
       if (product.discountPrice != null) {
         discountAmount += (product.price - product.discountPrice) * item.quantity;
@@ -89,7 +92,7 @@ export async function createPendingOrder(
 
     return { success: true, data: { orderId: order.id } };
   } catch {
-    return { success: false, error: '주문 생성 중 오류가 발생했습니다.' };
+    return { success: false, error: t('orderCreateFailed') };
   }
 }
 
@@ -98,8 +101,9 @@ export async function confirmOrder(
   shippingData: ShippingData,
   deliveryMemo?: string,
 ): Promise<ActionResult> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -107,7 +111,7 @@ export async function confirmOrder(
         where: { id: orderId, userId: session.user!.id, status: 'PENDING' },
         include: { items: { select: { productId: true, quantity: true } } },
       });
-      if (!order) throw new Error('주문을 찾을 수 없습니다.');
+      if (!order) throw new Error(t('orderNotFound'));
 
       // 1. 재고 확인
       const products = await tx.product.findMany({
@@ -117,7 +121,7 @@ export async function confirmOrder(
       for (const item of order.items) {
         const product = products.find((p) => p.id === item.productId);
         if (!product || product.stock < item.quantity) {
-          throw new Error('재고가 부족합니다');
+          throw new Error(t('outOfStock'));
         }
       }
 
@@ -153,7 +157,7 @@ export async function confirmOrder(
     revalidatePath('/mypage');
     return { success: true };
   } catch (e) {
-    const message = e instanceof Error ? e.message : '주문 확정 중 오류가 발생했습니다.';
+    const message = e instanceof Error ? e.message : t('orderConfirmFailed');
     return { success: false, error: message };
   }
 }
@@ -270,8 +274,9 @@ export async function getOrders(): Promise<OrderWithItems[]> {
 }
 
 export async function getOrderById(id: string): Promise<ActionResult<OrderWithItems>> {
+  const t = await getTranslations('errors');
   const session = await auth();
-  if (!session?.user?.id) return { success: false, error: '로그인이 필요합니다.' };
+  if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
     const order = await prisma.order.findFirst({
@@ -293,9 +298,9 @@ export async function getOrderById(id: string): Promise<ActionResult<OrderWithIt
       },
     });
 
-    if (!order) return { success: false, error: '주문을 찾을 수 없습니다.' };
+    if (!order) return { success: false, error: t('orderNotFound') };
     return { success: true, data: { ...order, items: flattenItems(order.items) } };
   } catch {
-    return { success: false, error: '주문 조회 중 오류가 발생했습니다.' };
+    return { success: false, error: t('orderFetchFailed') };
   }
 }

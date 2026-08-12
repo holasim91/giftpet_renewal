@@ -239,7 +239,8 @@
     "maxImages": "画像は最大3枚までアップロードできます。",
     "imageError": "画像の処理中にエラーが発生しました。",
     "selectRating": "評価を選択してください。",
-    "minLength": "レビューは10文字以上で入力してください。"
+    "minLength": "レビューは10文字以上で入力してください。",
+    "anonymous": "匿名"
   },
   "common": {
     "confirm": "確認",
@@ -425,5 +426,42 @@
       "title": "猫用品",
       "description": "猫のための生活用品"
     }
+  },
+  "errors": {
+    "loginRequired": "ログインが必要です。",
+    "generic": "エラーが発生しました。",
+    "invalidCredentials": "メールアドレスまたはパスワードが正しくありません。",
+    "emailInUse": "すでに使用されているメールアドレスです。",
+    "minQuantity": "数量は1以上で指定してください。",
+    "quantityUpdateFailed": "数量の変更に失敗しました。",
+    "productNotFound": "商品が見つかりません。",
+    "orderCreateFailed": "注文の作成中にエラーが発生しました。",
+    "orderNotFound": "注文が見つかりません。",
+    "outOfStock": "在庫が不足しています",
+    "orderConfirmFailed": "注文の確定中にエラーが発生しました。",
+    "orderFetchFailed": "注文の取得中にエラーが発生しました。",
+    "ratingRange": "評価は1〜5の間で選択してください。",
+    "reviewMinLength": "レビューは10文字以上で入力してください。",
+    "maxImages": "画像は最大3枚までアップロードできます。",
+    "notReviewable": "レビューを書くことができない注文です。",
+    "notInOrder": "この注文に含まれていない商品です。",
+    "reviewExists": "すでにレビューを投稿した商品です。",
+    "reviewCreateFailed": "レビューの投稿中にエラーが発生しました。",
+    "reviewNotFound": "レビューが見つかりません。",
+    "reviewDeleteFailed": "レビューの削除中にエラーが発生しました。",
+    "noFile": "ファイルがありません。",
+    "imageUploadFailed": "画像のアップロード中にエラーが発生しました。",
+    "imageDeleteFailed": "画像の削除中にエラーが発生しました。",
+    "maxAddresses": "お届け先は最大3件まで登録できます。",
+    "addressCreateFailed": "お届け先の追加中にエラーが発生しました。",
+    "addressUpdateFailed": "お届け先の更新中にエラーが発生しました。",
+    "addressNotFound": "お届け先が見つかりません。",
+    "addressDeleteFailed": "お届け先の削除中にエラーが発生しました。",
+    "defaultAddressFailed": "既定のお届け先の変更中にエラーが発生しました。",
+    "nameRequired": "お名前を入力してください。",
+    "newPasswordMismatch": "新しいパスワードが一致しません。",
+    "newPasswordMinLength": "新しいパスワードは8文字以上で入力してください。",
+    "userNotFound": "ユーザーが見つかりません。",
+    "currentPasswordWrong": "現在のパスワードが正しくありません。"
   }
 }
