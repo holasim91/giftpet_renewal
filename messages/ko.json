@@ -25,6 +25,9 @@
     "wishlistAria": "찜",
     "cartAria": "장바구니"
   },
+  "localeSwitcher": {
+    "label": "언어 선택"
+  },
   "footer": {
     "tagline": "© 2024 GIFT PET. 모든 반려동물에게 행복을 배달합니다.",
     "mobileTagline": "유용한 팁과 이야기, 단독 혜택을 받아보세요.",
