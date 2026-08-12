@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import LocaleSwitcher from '@/components/layout/LocaleSwitcher';
 import { auth } from '@/auth';
 import SignOutButton from '@/components/ui/SignOutButton';
 import { getCartCount } from '@/actions/cart';
@@ -36,6 +38,10 @@ export default async function Header() {
             </Link>
           </div>
           <div className="w-1/3 flex justify-end items-center gap-6 text-on-surface">
+
+            <Suspense fallback={null}>
+              <LocaleSwitcher />
+            </Suspense>
 
             {/* Person — 비로그인: 아이콘 링크 / 로그인: 드롭다운 */}
             {session ? (

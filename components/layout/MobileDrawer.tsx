@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import LocaleSwitcher from '@/components/layout/LocaleSwitcher';
 import type { Session } from 'next-auth';
 import SignOutButton from '@/components/ui/SignOutButton';
 import { NAV_CATEGORIES, PRODUCT_CATEGORIES } from '@/lib/constants';
@@ -125,7 +126,13 @@ export default function MobileDrawer({ isOpen, onClose, session }: MobileDrawerP
 
         </div>
 
-        {/* Bottom: Login / User */}
+        {/* Bottom: 언어 전환 + Login / User */}
+        <div className="px-4 py-3 border-t border-outline-variant">
+          <Suspense fallback={null}>
+            <LocaleSwitcher />
+          </Suspense>
+        </div>
+
         <div className="p-4 bg-surface-container-low border-t border-outline-variant">
           {session ? (
             <div className="flex items-center justify-between">

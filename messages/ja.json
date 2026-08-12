@@ -25,6 +25,9 @@
     "wishlistAria": "お気に入り",
     "cartAria": "カート"
   },
+  "localeSwitcher": {
+    "label": "言語を選択"
+  },
   "footer": {
     "tagline": "© 2024 GIFT PET. すべてのペットに幸せをお届けします。",
     "mobileTagline": "お役立ち情報やストーリー、限定特典をお届けします。",
