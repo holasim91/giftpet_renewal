@@ -241,6 +241,7 @@ export default function PasswordModal() {
       {/* 닫기 확인 모달 (입력값 있을 때 모달 밖/X/취소 클릭 시) */}
       <ConfirmModal
         isOpen={isConfirmOpen}
+        title={tc('confirm')}
         message={t('unsavedConfirm')}
         confirmLabel={tc('close')}
         onConfirm={closeModal}

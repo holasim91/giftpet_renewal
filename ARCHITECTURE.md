@@ -239,7 +239,7 @@ Header는 두 컴포넌트로 분리 (`Header` / `MobileHeader`). 각 컴포넌�
 | URL | 설명 |
 |---|---|
 | `/shop` | 전체 상품 |
-| `/shop/search?q=검색어` | 검색 결과 |
+| `/shop/search?q=검색어` | 검색 결과 — **미구현** (v1 목표에 남아 있음) |
 | `/shop/product/[id]` | 상품 상세 |
 | `/shop/food` | 전체 사료 |
 | `/shop/treats` | 전체 간식 |
