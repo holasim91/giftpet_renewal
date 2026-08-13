@@ -5,6 +5,8 @@ import { useEffect, useRef } from 'react';
 
 interface ConfirmModalProps {
   isOpen: boolean;
+  /** 미지정 시 '삭제 확인'. 삭제가 아닌 확인에는 반드시 지정한다 */
+  title?: string;
   message: string;
   confirmLabel?: string;
   cancelLabel?: string;
@@ -15,6 +17,7 @@ interface ConfirmModalProps {
 
 export default function ConfirmModal({
   isOpen,
+  title,
   message,
   confirmLabel,
   cancelLabel,
@@ -73,7 +76,7 @@ export default function ConfirmModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t('deleteConfirm')}
+        aria-label={title ?? t('deleteConfirm')}
         className={[
           'fixed inset-0 z-[9991] flex items-center justify-center px-6',
           'pointer-events-none',
@@ -90,7 +93,7 @@ export default function ConfirmModal({
               : 'opacity-0 scale-95 pointer-events-none',
           ].join(' ')}
         >
-          <h2 className="text-headline-sm font-bold text-on-surface mb-3">{t('deleteConfirm')}</h2>
+          <h2 className="text-headline-sm font-bold text-on-surface mb-3">{title ?? t('deleteConfirm')}</h2>
           <p className="text-body-md text-secondary mb-8">{message}</p>
 
           <div className="flex gap-3">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { NAV_CATEGORIES, PRODUCT_CATEGORIES } from '@/lib/constants';
@@ -46,14 +46,19 @@ export default function FilterDrawer({ isOpen, onClose }: FilterDrawerProps) {
   const [animal, setAnimal] = useState<AnimalValue>(null);
   const [type, setType] = useState<TypeValue>(null);
 
-  // 드로어가 열릴 때마다 현재 URL 기준으로 선택 상태 초기화
-  useEffect(() => {
+  // 드로어가 열릴 때(그리고 열린 채 경로가 바뀔 때) 현재 URL 기준으로 선택 상태를 초기화한다.
+  // effect가 아니라 렌더 중 조정하는 React 공식 패턴 — effect에서 setState하면
+  // 불필요한 리렌더가 한 번 더 돌고 react-hooks/set-state-in-effect에 걸린다.
+  const resetKey = isOpen ? pathname : null;
+  const [lastResetKey, setLastResetKey] = useState<string | null>(null);
+  if (resetKey !== lastResetKey) {
+    setLastResetKey(resetKey);
     if (isOpen) {
       const parsed = parsePathname(pathname);
       setAnimal(parsed.animal);
       setType(parsed.type);
     }
-  }, [isOpen, pathname]);
+  }
 
   const handleApply = () => {
     router.push(buildUrl(animal, type));
