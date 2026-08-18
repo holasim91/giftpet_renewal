@@ -213,9 +213,10 @@ export async function uploadReviewImageAction(formData: FormData): Promise<Actio
 
     const url = await uploadReviewImage(file, session.user.id);
     return { success: true, data: { url } };
-  } catch (e) {
-    const message = e instanceof Error ? e.message : t('imageUploadFailed');
-    return { success: false, error: message };
+  } catch {
+    // uploadReviewImage는 Supabase Storage의 원본 에러를 그대로 던진다.
+    // 사용자에게 보여줄 문구가 아니므로 통째로 덮는다.
+    return { success: false, error: t('imageUploadFailed') };
   }
 }
 

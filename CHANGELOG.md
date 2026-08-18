@@ -37,6 +37,7 @@
 
 ### 에러 메시지 누출 차단
 - `actions/order.ts` — `confirmOrder`의 catch가 `e.message`를 그대로 반환해, 의도한 문구(`outOfStock`·`orderNotFound`)뿐 아니라 예상 못 한 예외의 메시지(Prisma 오류의 테이블·컬럼명 등)까지 화면에 노출됐다. 내부 sentinel 타입 `OrderError`를 두고 의도한 문구만 통과시키도록 변경. 그 밖의 예외는 `orderConfirmFailed`로 덮는다
+- `actions/review.ts` — `uploadReviewImageAction`도 같은 패턴이었다. 이쪽은 통과시킬 의도된 문구가 없어(던지는 건 Supabase Storage의 원본 에러) catch를 통째로 `imageUploadFailed`로 덮는다
 
 ### 미사용 코드 제거
 - `lib/order.utils.ts` — `validateStock`·`calculateOrderTotal`·`buildOrderItems` 및 전용 타입 6종 삭제. v1.2.0에 추가됐지만 어느 Server Action에서도 호출되지 않고 테스트에서만 쓰이던 코드다. 재고 검증은 이번 변경으로 DB 조건부 UPDATE가 담당하고, 금액 계산은 `createPendingOrder`가 인라인으로 수행한다
