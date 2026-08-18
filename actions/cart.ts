@@ -68,20 +68,13 @@ export async function addToCart(productId: string, quantity = 1): Promise<Action
   if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
   try {
-    const existing = await prisma.cart.findFirst({
-      where: { userId: session.user.id, productId },
+    // 조회 후 분기하면 동시 요청이 둘 다 '없음'을 읽고 각각 행을 만든다.
+    // @@unique([userId, productId]) + upsert로 한 상품 한 줄을 보장한다.
+    await prisma.cart.upsert({
+      where: { userId_productId: { userId: session.user.id, productId } },
+      update: { quantity: { increment: quantity } },
+      create: { userId: session.user.id, productId, quantity },
     });
-
-    if (existing) {
-      await prisma.cart.update({
-        where: { id: existing.id },
-        data: { quantity: existing.quantity + quantity },
-      });
-    } else {
-      await prisma.cart.create({
-        data: { userId: session.user.id, productId, quantity },
-      });
-    }
 
     revalidatePath('/cart');
     return { success: true };

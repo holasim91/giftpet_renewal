@@ -106,6 +106,8 @@ model Cart {
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id])
   product   Product  @relation(fields: [productId], references: [id])
+
+  @@unique([userId, productId])
 }
 
 model Wishlist {

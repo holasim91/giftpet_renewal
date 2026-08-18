@@ -5,6 +5,51 @@
 
 ---
 
+## v1.7.1 (2026-08-18)
+
+### 주문 재고 정합성 — 초과 판매 두 경로 차단
+
+`actions/order.ts`의 재고 검증이 "조회 후 비교 → 별도 문장으로 차감" 구조라 두 방식으로 뚫렸다.
+
+**1) 한 주문 안의 중복 상품 줄**
+- `OrderItem`에 `@@unique([orderId, productId])`가 없어 같은 상품이 여러 줄로 들어갈 수 있고, 검증이 줄 단위라 각 줄은 통과하지만 합계는 재고를 넘겼다 (`stock 5`에 `3+3` → `-1`)
+- `lib/order.utils.ts` `mergeOrderItems` 신규 — productId 기준 수량 합산 + 오름차순 정렬(동시 트랜잭션의 행 잠금 순서를 고정해 데드락 방지)
+- `lib/order.utils.ts` `hasValidQuantities` 신규 — 수량이 1 이상 정수인지 확인. 음수 수량은 `decrement`가 재고를 늘리고 주문 금액을 음수로 만든다
+- `actions/order.ts` `createPendingOrder` — 입구에서 수량 검증 + 합산. 중복 줄 자체를 만들지 않는다
+- `actions/order.ts` `confirmOrder` — 확정 시에도 합산 (기존 PENDING 주문에 중복 줄이 남아 있을 수 있음)
+
+**2) 동시 요청 (race condition)**
+- Prisma 트랜잭션의 격리수준은 PostgreSQL 기본값 READ COMMITTED다. 두 요청이 같은 `stock`을 읽고 각각 검증을 통과한 뒤 차감하면 재고가 음수가 된다. `findFirst({ status: 'PENDING' })`로 중복 확정을 막던 부분도 같은 이유로 뚫려 재고가 2배 차감됐다
+- `actions/order.ts` `confirmOrder` — 검증과 쓰기를 조건부 UPDATE 한 문장으로 합침
+  - 주문 확정 선점: `order.update({ where: { id } })` → `order.updateMany({ where: { id, userId, status: 'PENDING' } })`, `count === 0`이면 throw
+  - 재고 차감: `product.update({ decrement })` → `product.updateMany({ where: { id, stock: { gte: qty } }, data: { decrement } })`, `count === 0`이면 `outOfStock`
+  - UPDATE는 행 잠금이 풀린 뒤 최신 값으로 where를 재평가하므로 두 번째 요청이 0행으로 떨어진다. SELECT 검증에는 없는 성질이다
+- `Promise.all` 병렬 차감 → 정렬된 순차 차감으로 변경 (상품별 잠금 순서가 엇갈리면 데드락)
+
+**3) 장바구니 중복 행 (1번의 입력 오염 경로)**
+- `Cart`에 unique 제약이 없고 `addToCart`가 `findFirst` → `create` 패턴이라, 담기 버튼 연타 시 같은 상품의 Cart 행이 2개 생겼다. 그 상태로 주문하면 서버 액션 직접 호출 없이도 1번이 재현된다
+- `prisma/schema.prisma` — `Cart`에 `@@unique([userId, productId])` 추가
+- `actions/cart.ts` `addToCart` — `upsert`로 교체
+
+**4) DB 최후 방어선**
+- `prisma/manual-sql/01_merge-duplicate-cart-rows.sql` 신규 — Cart 중복 행 병합 (unique 제약 적용 전 실행 필수)
+- `prisma/manual-sql/02_product-stock-check.sql` 신규 — `CHECK (stock >= 0)`. CHECK 제약은 Prisma 스키마로 표현할 수 없어 수동 적용한다
+
+### 에러 메시지 누출 차단
+- `actions/order.ts` — `confirmOrder`의 catch가 `e.message`를 그대로 반환해, 의도한 문구(`outOfStock`·`orderNotFound`)뿐 아니라 예상 못 한 예외의 메시지(Prisma 오류의 테이블·컬럼명 등)까지 화면에 노출됐다. 내부 sentinel 타입 `OrderError`를 두고 의도한 문구만 통과시키도록 변경. 그 밖의 예외는 `orderConfirmFailed`로 덮는다
+
+### 미사용 코드 제거
+- `lib/order.utils.ts` — `validateStock`·`calculateOrderTotal`·`buildOrderItems` 및 전용 타입 6종 삭제. v1.2.0에 추가됐지만 어느 Server Action에서도 호출되지 않고 테스트에서만 쓰이던 코드다. 재고 검증은 이번 변경으로 DB 조건부 UPDATE가 담당하고, 금액 계산은 `createPendingOrder`가 인라인으로 수행한다
+
+### 테스트
+- `lib/order.utils.test.ts` — `mergeOrderItems` 4케이스, `hasValidQuantities` 4케이스로 교체 (미사용 함수 테스트 16케이스 제거, 총 19케이스)
+
+### DB 적용 완료 (Supabase)
+- `Cart_userId_productId_key` unique index 생성
+- `Product_stock_non_negative` CHECK 제약 생성 — 음수 재고 UPDATE가 실제로 거부되는지 확인함
+
+---
+
 ## v1.7.0 (2026-08-12)
 
 ### 다국어 지원 (한국어 / 일본어)

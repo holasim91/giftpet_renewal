@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { SHIPPING_FEE, FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
+import { mergeOrderItems, hasValidQuantities } from '@/lib/order.utils';
 import { revalidatePath } from 'next/cache';
 import type { ActionResult } from '@/types';
 
@@ -31,6 +32,10 @@ export type OrderWithItems = {
   }[];
 };
 
+// Server Action이 반환하는 error는 그대로 화면에 뜬다. 의도한 문구만 이 타입으로 던지고,
+// 그 밖의 예외(Prisma 오류 등)는 내부 정보가 새지 않도록 일반 메시지로 덮는다.
+class OrderError extends Error {}
+
 export type ShippingData = {
   recipientName: string;
   phone: string;
@@ -46,15 +51,21 @@ export async function createPendingOrder(
   const session = await auth();
   if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
+  if (!hasValidQuantities(items)) return { success: false, error: t('orderCreateFailed') };
+
+  // 상품당 한 줄로 합쳐 둔다. 중복 줄을 남기면 확정 시 재고 검증이 줄 단위로
+  // 이뤄져 합계가 재고를 넘겨도 통과한다.
+  const orderLines = mergeOrderItems(items);
+
   try {
     const products = await prisma.product.findMany({
-      where: { id: { in: items.map((i) => i.productId) } },
+      where: { id: { in: orderLines.map((i) => i.productId) } },
       select: { id: true, name: true, price: true, discountPrice: true },
     });
 
     let subtotal = 0;
     let discountAmount = 0;
-    for (const item of items) {
+    for (const item of orderLines) {
       const product = products.find((p) => p.id === item.productId);
       if (!product) return { success: false, error: t('productNotFound') };
       subtotal += (product.discountPrice ?? product.price) * item.quantity;
@@ -75,7 +86,7 @@ export async function createPendingOrder(
       });
 
       await tx.orderItem.createMany({
-        data: items.map((item) => {
+        data: orderLines.map((item) => {
           const product = products.find((p) => p.id === item.productId)!;
           return {
             orderId: created.id,
@@ -105,29 +116,16 @@ export async function confirmOrder(
   const session = await auth();
   if (!session?.user?.id) return { success: false, error: t('loginRequired') };
 
+  const userId = session.user.id;
+
   try {
     await prisma.$transaction(async (tx) => {
-      const order = await tx.order.findFirst({
-        where: { id: orderId, userId: session.user!.id, status: 'PENDING' },
-        include: { items: { select: { productId: true, quantity: true } } },
-      });
-      if (!order) throw new Error(t('orderNotFound'));
-
-      // 1. 재고 확인
-      const products = await tx.product.findMany({
-        where: { id: { in: order.items.map((i) => i.productId) } },
-        select: { id: true, stock: true },
-      });
-      for (const item of order.items) {
-        const product = products.find((p) => p.id === item.productId);
-        if (!product || product.stock < item.quantity) {
-          throw new Error(t('outOfStock'));
-        }
-      }
-
-      // 2. PAID로 업데이트 + 배송지/메모 저장
-      await tx.order.update({
-        where: { id: orderId },
+      // 1. 주문 확정 선점
+      //    status 조건은 반드시 UPDATE의 where에 둔다. SELECT로 확인하면 동시 요청이
+      //    둘 다 PENDING을 읽고 통과하지만, UPDATE는 행 잠금이 풀린 뒤 최신 값으로
+      //    where를 다시 평가하므로 두 번째 요청은 0행이 된다.
+      const claimed = await tx.order.updateMany({
+        where: { id: orderId, userId, status: 'PENDING' },
         data: {
           status: 'PAID',
           recipientName: shippingData.recipientName,
@@ -138,27 +136,35 @@ export async function confirmOrder(
           deliveryMemo,
         },
       });
+      if (claimed.count === 0) throw new OrderError(t('orderNotFound'));
 
-      // 3. 재고 차감
-      await Promise.all(
-        order.items.map((item) =>
-          tx.product.update({
-            where: { id: item.productId },
-            data: { stock: { decrement: item.quantity } },
-          }),
-        ),
-      );
+      const items = await tx.orderItem.findMany({
+        where: { orderId },
+        select: { productId: true, quantity: true },
+      });
 
-      // 4. 장바구니 비우기
-      await tx.cart.deleteMany({ where: { userId: session.user!.id } });
+      // 2. 재고 차감 — 검증과 차감을 한 문장에 합친다.
+      //    조회 후 비교하면 같은 재고를 동시 요청 둘이 나눠 갖지 못하고 각자 다 쓴다.
+      for (const item of mergeOrderItems(items)) {
+        const decremented = await tx.product.updateMany({
+          where: { id: item.productId, stock: { gte: item.quantity } },
+          data: { stock: { decrement: item.quantity } },
+        });
+        if (decremented.count === 0) throw new OrderError(t('outOfStock'));
+      }
+
+      // 3. 장바구니 비우기
+      await tx.cart.deleteMany({ where: { userId } });
     });
 
     revalidatePath('/cart');
     revalidatePath('/mypage');
     return { success: true };
   } catch (e) {
-    const message = e instanceof Error ? e.message : t('orderConfirmFailed');
-    return { success: false, error: message };
+    return {
+      success: false,
+      error: e instanceof OrderError ? e.message : t('orderConfirmFailed'),
+    };
   }
 }
 

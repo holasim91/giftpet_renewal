@@ -1,67 +1,27 @@
-import { SHIPPING_FEE, FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
+type OrderLine = { productId: string; quantity: number };
 
-type StockCheckItem = { productId: string; quantity: number };
-type ProductWithStock = { id: string; name: string; stock: number };
-
-export function validateStock(
-  cartItems: StockCheckItem[],
-  products: ProductWithStock[],
-): { valid: true } | { valid: false; error: string } {
-  for (const item of cartItems) {
-    const product = products.find((p) => p.id === item.productId);
-    if (!product || product.stock < item.quantity) {
-      return { valid: false, error: `${product?.name ?? '상품'}의 재고가 부족합니다` };
-    }
+/**
+ * 같은 상품이 여러 줄로 들어온 주문을 productId 기준으로 합산한다.
+ * 줄 단위로 재고를 검증하면 각 줄은 통과하지만 합계는 재고를 넘길 수 있다.
+ *
+ * 정렬은 데드락 방지용이다. 여러 상품을 차감하는 동시 트랜잭션들이
+ * 행 잠금을 항상 같은 순서로 획득하게 한다.
+ */
+export function mergeOrderItems(items: OrderLine[]): OrderLine[] {
+  const merged = new Map<string, number>();
+  for (const { productId, quantity } of items) {
+    merged.set(productId, (merged.get(productId) ?? 0) + quantity);
   }
-  return { valid: true };
+  return [...merged]
+    .map(([productId, quantity]) => ({ productId, quantity }))
+    .sort((a, b) => a.productId.localeCompare(b.productId));
 }
 
-type CartItemForTotal = {
-  quantity: number;
-  product: { price: number; discountPrice: number | null };
-};
-
-export type OrderTotals = {
-  subtotal: number;
-  shippingFee: number;
-  discountAmount: number;
-  totalAmount: number;
-};
-
-export function calculateOrderTotal(cartItems: CartItemForTotal[]): OrderTotals {
-  let subtotal = 0;
-  let discountAmount = 0;
-
-  for (const item of cartItems) {
-    const { price, discountPrice } = item.product;
-    subtotal += (discountPrice ?? price) * item.quantity;
-    if (discountPrice != null) {
-      discountAmount += (price - discountPrice) * item.quantity;
-    }
-  }
-
-  const shippingFee = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
-
-  return { subtotal, shippingFee, discountAmount, totalAmount: subtotal + shippingFee };
-}
-
-type CartItemForBuild = {
-  quantity: number;
-  product: { id: string; name: string; price: number; discountPrice: number | null };
-};
-
-export type OrderItemInput = {
-  productId: string;
-  productName: string;
-  price: number;
-  quantity: number;
-};
-
-export function buildOrderItems(cartItems: CartItemForBuild[]): OrderItemInput[] {
-  return cartItems.map((item) => ({
-    productId: item.product.id,
-    productName: item.product.name,
-    price: item.product.discountPrice ?? item.product.price,
-    quantity: item.quantity,
-  }));
+/**
+ * 수량이 1 이상의 정수인지 확인한다.
+ * Server Action은 공개 엔드포인트라 음수 수량이 들어오면
+ * decrement가 재고를 늘리고 주문 금액이 음수가 된다.
+ */
+export function hasValidQuantities(items: OrderLine[]): boolean {
+  return items.length > 0 && items.every((i) => Number.isInteger(i.quantity) && i.quantity > 0);
 }

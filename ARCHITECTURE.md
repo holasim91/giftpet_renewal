@@ -134,6 +134,7 @@ gift-pet/
 │
 ├── prisma/
 │   ├── schema.prisma                # DB 스키마 정의
+│   ├── manual-sql/                  # Prisma 스키마로 표현 못 하는 제약 (CHECK 등). db push 전후로 수동 실행
 │   └── seed.ts                      # 더미 상품 시딩 스크립트
 │
 ├── references/                      # 디자인 원본 HTML (web/ · mobile/)
@@ -344,7 +345,7 @@ export interface WishlistItemWithProduct {
 
 `User` ↔ `Product`를 잇는 관계 테이블 2종으로 장바구니·찜을 관리한다.
 
-- `Cart` — `userId` + `productId` + `quantity`. 장바구니 항목.
+- `Cart` — `userId` + `productId` + `quantity`. 장바구니 항목. `@@unique([userId, productId])`로 한 상품 한 줄을 보장한다 (`addToCart`는 `upsert`).
 - `Wishlist` — `userId` + `productId` + `createdAt`. `@@unique([userId, productId])`로 중복 찜 방지. `User`·`Product`와 relation.
 
 그 외 `Order`·`OrderItem`·`ShippingAddress`·`Review`가 있다.
