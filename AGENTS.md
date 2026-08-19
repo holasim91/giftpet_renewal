@@ -117,6 +117,9 @@
 1. `messages/ko.json`과 `messages/ja.json`에 **양쪽 모두** 키를 추가한다. 한쪽만 넣으면 런타임에 터진다.
 2. 컴포넌트에서 `useTranslations('네임스페이스')`로 조회한다. 서버 컴포넌트도 동일하게 쓸 수 있고, `async` 함수에서는 `getTranslations()`를 쓴다.
 3. 값 보간은 `t('키', { count })` 형태. 일부만 강조하려면 `t.rich`를 쓴다.
+4. 보간 자리(`{name}`) 주변에 **작은따옴표(`'`)를 쓰지 않는다.** ICU MessageFormat에서
+   `'`는 이스케이프 문자라 `'{name}'`이 리터럴 `{name}`으로 출력된다(보간이 통째로 죽는다).
+   강조가 필요하면 홑따옴표 대신 `‘ ’`(U+2018/U+2019)나 `「 」`를 쓴다.
 
 ### 네비게이션
 - `import { Link, useRouter, usePathname, redirect } from '@/i18n/navigation'`

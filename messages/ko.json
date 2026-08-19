@@ -319,7 +319,7 @@
     "updated": "배송지가 수정되었습니다.",
     "deleted": "배송지가 삭제되었습니다.",
     "defaultChanged": "기본 배송지가 변경되었습니다.",
-    "confirmDelete": "'{name}' 배송지를 삭제하시겠습니까?",
+    "confirmDelete": "‘{name}’ 배송지를 삭제하시겠습니까?",
     "recipientName": "수령인 이름",
     "recipientNamePlaceholder": "홍길동",
     "recipientNameRequired": "수령인 이름을 입력해주세요.",

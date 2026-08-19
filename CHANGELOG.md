@@ -42,6 +42,14 @@
   네임스페이스·키·레이아웃·스타일이 모두 달라, 공용화하려면 `messages/{ko,ja}.json` 키 통일과
   마이페이지 모달 외관 변경이 따라온다. 얻는 것에 비해 변경 범위가 크다
 
+**배송지 삭제 확인 문구 깨짐 수정**
+- `messages/ko.json` `shipping.confirmDelete` — `'{name}' 배송지를…`가 화면에
+  `{name} 배송지를…`로 그대로 출력됐다. ICU MessageFormat에서 작은따옴표는 이스케이프
+  문자라 `'{name}'`이 리터럴 `{name}`으로 해석된 것이다(따옴표는 사라지고 보간은 죽는다).
+  일본어판은 `「{name}」`을 써서 영향이 없었다
+- 홑따옴표를 `‘ ’`(U+2018/U+2019)로 교체. 두 메시지 파일 전수 검사 결과 동일 패턴 없음
+- `AGENTS.md` 8절 — 보간 자리 주변에 작은따옴표를 쓰지 말 것을 규칙으로 추가
+
 **다음 우편번호 로직 공용화**
 - `lib/postcode.ts` 신규 — `openPostcode(onComplete)` + `window.daum` 전역 타입 선언
 - `CheckoutClient`가 `window.daum`을 쓰면서 타입 선언은 `ShippingModal`의 `declare global`에
