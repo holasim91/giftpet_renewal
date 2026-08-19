@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { useRouter } from '@/i18n/navigation';
-import Image from 'next/image';
 import { useToast } from '@/components/ui/Toast';
+import CheckoutSummary from '@/components/checkout/CheckoutSummary';
 import { confirmOrder } from '@/actions/order';
 import type { ShippingData, PendingOrderForCheckout } from '@/actions/order';
-import { formatPhone } from '@/lib/format';
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
+import { formatPhone, normalizePhone, isValidPhone } from '@/lib/format';
+import { openPostcode } from '@/lib/postcode';
 import type { ShippingAddress } from '@/types';
 
 type Tab = 'saved' | 'new';
@@ -30,8 +30,6 @@ interface Props {
 
 export default function CheckoutClient({ orderId, order, shippingAddresses }: Props) {
   const t = useTranslations('checkout');
-  const to = useTranslations('order');
-  const tp = useTranslations('product');
   const router = useRouter();
   const { showToast } = useToast();
 
@@ -57,19 +55,11 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
 
   const watchedZipCode = watch('zipCode', '');
 
-  // 총 상품금액(정가 기준) = 순소계 + 할인금액
-  const netSubtotal = order.totalAmount - order.shippingFee;
-  const originalSubtotal = netSubtotal + order.discountAmount;
-  const remainingForFree = FREE_SHIPPING_THRESHOLD - netSubtotal;
-
-  const openPostcode = () => {
-    new window.daum.Postcode({
-      oncomplete: (data) => {
-        setValue('zipCode', data.zonecode, { shouldValidate: true });
-        setValue('address', data.roadAddress || data.jibunAddress, { shouldValidate: true });
-      },
-    }).open();
-  };
+  const handleFindAddress = () =>
+    openPostcode(({ zipCode, address }) => {
+      setValue('zipCode', zipCode, { shouldValidate: true });
+      setValue('address', address, { shouldValidate: true });
+    });
 
   const processPayment = async (shippingData: ShippingData) => {
     setIsSubmitting(true);
@@ -224,18 +214,26 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
                   </div>
                   <div>
                     <label className={labelCls}>{t('phone')}</label>
-                    <input
-                      {...register('phone', {
+                    {(() => {
+                      // 저장 형식을 마이페이지 배송지와 맞추려고 입력 중 숫자만 남긴다
+                      const phoneField = register('phone', {
                         required: t('phoneRequired'),
-                        pattern: {
-                          value: /^01[0-9]-?\d{3,4}-?\d{4}$/,
-                          message: t('phoneInvalid'),
-                        },
-                      })}
-                      type="tel"
-                      placeholder="010-0000-0000"
-                      className={inputCls}
-                    />
+                        validate: (v) => isValidPhone(v) || t('phoneInvalid'),
+                      });
+                      return (
+                        <input
+                          {...phoneField}
+                          type="tel"
+                          maxLength={11}
+                          onChange={(e) => {
+                            e.target.value = normalizePhone(e.target.value);
+                            phoneField.onChange(e);
+                          }}
+                          placeholder="01000000000"
+                          className={inputCls}
+                        />
+                      );
+                    })()}
                     {errors.phone && (
                       <p className="mt-1 text-label-sm text-error">{errors.phone.message}</p>
                     )}
@@ -254,7 +252,7 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
                     />
                     <button
                       type="button"
-                      onClick={openPostcode}
+                      onClick={handleFindAddress}
                       className="w-3/5 px-4 py-3 bg-secondary-container text-on-secondary-container text-label-md font-semibold rounded-lg hover:opacity-80 transition-opacity"
                     >
                       {t('findAddress')}
@@ -316,96 +314,7 @@ export default function CheckoutClient({ orderId, order, shippingAddresses }: Pr
 
         {/* ── 우측: 주문 요약 ── */}
         <aside className="lg:col-span-4">
-          <div className="sticky top-28 bg-surface-container-lowest rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.05)] border border-outline-variant/30 overflow-hidden">
-            <div className="p-6 bg-surface-container-low">
-              <h2 className="text-headline-sm font-semibold text-on-surface">{to('summary')}</h2>
-            </div>
-
-            <div className="p-6 space-y-6">
-              {/* 상품 목록 */}
-              <div className="space-y-4 max-h-64 overflow-y-auto pr-1">
-                {order.items.map((item) => (
-                  <div key={item.id} className="flex gap-3">
-                    <div className="relative w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden bg-surface-container">
-                      <Image
-                        src={item.imageUrl}
-                        alt={item.productName}
-                        fill
-                        className="object-cover"
-                        sizes="80px"
-                      />
-                    </div>
-                    <div className="flex-grow min-w-0">
-                      <p className="text-label-md font-semibold text-on-surface line-clamp-2">
-                        {item.productName}
-                      </p>
-                      <p className="text-body-md text-on-surface-variant mt-0.5">
-                        {to('quantity', { count: item.quantity })}
-                      </p>
-                      <p className="text-label-md font-semibold text-primary mt-1">
-                        {tp('currency', { amount: (item.price * item.quantity).toLocaleString() })}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* 무료배송 안내 */}
-              {order.shippingFee > 0 && remainingForFree > 0 && (
-                <div className="px-3 py-2 bg-primary-fixed rounded-lg">
-                  <p className="text-label-sm text-on-primary-fixed-variant text-center">
-                    {to('remainingForFree', { amount: remainingForFree.toLocaleString() })}
-                  </p>
-                </div>
-              )}
-
-              {/* 금액 내역 */}
-              <div className="pt-4 border-t border-outline-variant/30 space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-body-md text-on-surface-variant">{to('subtotal')}</span>
-                  <span className="text-body-md text-on-surface">
-                    {tp('currency', { amount: originalSubtotal.toLocaleString() })}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-body-md text-on-surface-variant">{to('shippingFee')}</span>
-                  <span className="text-body-md text-on-surface">
-                    {order.shippingFee === 0 ? to('free') : tp('currency', { amount: order.shippingFee.toLocaleString() })}
-                  </span>
-                </div>
-                {order.discountAmount > 0 && (
-                  <div className="flex justify-between">
-                    <span className="text-body-md text-on-surface-variant">{to('discount')}</span>
-                    <span className="text-body-md text-error">
-                      {`-${tp('currency', { amount: order.discountAmount.toLocaleString() })}`}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* 최종금액 + 결제 버튼 */}
-              <div className="pt-4 border-t-2 border-outline-variant space-y-4">
-                <div className="flex justify-between items-end">
-                  <span className="text-headline-sm font-semibold text-on-surface">
-                    {to('finalPayment')}
-                  </span>
-                  <span className="text-headline-md font-bold text-primary">
-                    {tp('currency', { amount: order.totalAmount.toLocaleString() })}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handlePayment}
-                  disabled={isSubmitting}
-                  className="w-full py-4 bg-primary text-on-primary text-headline-sm font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100"
-                >
-                  {isSubmitting
-                    ? to('processing')
-                    : to('payAmount', { amount: order.totalAmount.toLocaleString() })}
-                </button>
-              </div>
-            </div>
-          </div>
+          <CheckoutSummary order={order} onPay={handlePayment} isSubmitting={isSubmitting} />
         </aside>
       </div>
     </main>

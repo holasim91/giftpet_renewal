@@ -5,25 +5,9 @@ import { useEffect, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { addShippingAddress, updateShippingAddress, setDefaultAddress } from '@/actions/shipping';
 import { useToast } from '@/components/ui/Toast';
+import { openPostcode } from '@/lib/postcode';
+import { normalizePhone } from '@/lib/format';
 import type { ShippingAddress } from '@/types';
-
-interface DaumPostcodeData {
-  zonecode: string;
-  roadAddress: string;
-  autoRoadAddress: string;
-  jibunAddress: string;
-  autoJibunAddress: string;
-}
-
-declare global {
-  interface Window {
-    daum: {
-      Postcode: new (options: {
-        oncomplete: (data: DaumPostcodeData) => void;
-      }) => { open: () => void };
-    };
-  }
-}
 
 type FormValues = {
   recipientName: string;
@@ -76,16 +60,6 @@ export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
       });
     }
   }, [isOpen, editTarget, reset]);
-
-  function openPostcode() {
-    new window.daum.Postcode({
-      oncomplete(data) {
-        const road = data.roadAddress || data.autoRoadAddress;
-        setValue('zipCode', data.zonecode);
-        setValue('address', road || data.jibunAddress || data.autoJibunAddress);
-      },
-    }).open();
-  }
 
   function onSubmit(values: FormValues) {
     const { isDefault, ...addressData } = values;
@@ -166,7 +140,7 @@ export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
                   {...phoneField}
                   maxLength={11}
                   onChange={(e) => {
-                    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11);
+                    e.target.value = normalizePhone(e.target.value);
                     phoneField.onChange(e);
                   }}
                   placeholder="01000000000"
@@ -192,7 +166,12 @@ export default function ShippingModal({ isOpen, editTarget, onClose }: Props) {
               />
               <button
                 type="button"
-                onClick={openPostcode}
+                onClick={() =>
+                  openPostcode(({ zipCode, address }) => {
+                    setValue('zipCode', zipCode);
+                    setValue('address', address);
+                  })
+                }
                 className="px-4 py-3 border border-primary text-primary text-label-md rounded-lg hover:bg-primary-fixed/40 transition-colors whitespace-nowrap"
               >
                 {t('findZip')}

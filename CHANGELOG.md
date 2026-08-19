@@ -5,6 +5,52 @@
 
 ---
 
+## v1.7.2 (2026-08-19)
+
+### 체크아웃 화면 책임 분리 (SRP)
+
+`CheckoutClient.tsx` 413줄이 배송지 선택·신규 주소 폼·요청사항·결제 실행·주문 요약 표시를
+한 파일에서 처리하고 있었다. 성격이 다른 두 덩어리를 떼어냈다 (413 → 314줄).
+
+**주문 요약 분리**
+- `components/checkout/CheckoutSummary.tsx` 신규 — 우측 요약 패널(상품 목록·금액 내역·결제 버튼)
+  전체를 이동. 상태 0개의 표시 전용 컴포넌트로, `order`·`onPay`·`isSubmitting`만 받는다
+- `components/cart/OrderSummary.tsx`와 통합하지 않았다. 체크아웃 쪽은 상품 목록·무료배송 잔여
+  안내가 추가로 필요해, 합치면 props와 옵션 분기가 늘어 지금보다 나빠진다
+
+**금액 파생 계산 순수 함수화**
+- `lib/order.utils.ts` `deriveDisplayAmounts` 신규 — 화면에 있던 역산 3줄을 이동
+- 서버는 `totalAmount = subtotal + shippingFee`로 조립하고 `subtotal`은 저장하지 않는다.
+  화면은 이를 역산해 순소계·정가합계를 복원하는데, 이 뺄셈이 서버 조립 공식과 암묵적으로
+  커플링돼 있었다. 공식에 항이 추가되면(쿠폰·포인트 등) 예외도 타입 에러도 없이 화면 금액만
+  조용히 틀어진다. 순수 함수로 옮겨 `actions/order.ts`를 고치는 사람 눈에 띄게 하고,
+  테스트가 회귀를 잡도록 했다
+- `lib/order.utils.test.ts` — `deriveDisplayAmounts` 4케이스 추가 (총 23케이스).
+  서버 조립 공식을 `assembleOnServer` 헬퍼로 테스트 안에 명시해, 공식이 바뀌면
+  테스트를 함께 고칠 수밖에 없게 했다
+
+**전화번호 저장 형식 통일**
+- `lib/format.ts` `normalizePhone`·`isValidPhone` 신규
+- 마이페이지 배송지는 숫자만(`01012345678`), 체크아웃 신규 배송지는 하이픈을 허용해
+  (`010-1234-5678`) 같은 번호가 DB에 두 형식으로 쌓이고 있었다. `formatPhone`이 표시 시점에
+  흡수해 화면 버그는 없었지만, 번호 조회·중복 확인·외부 연동에서 어긋난다
+- `CheckoutClient` — 정규식 `pattern` 검증을 `validate: isValidPhone`으로 교체하고
+  입력 중 `normalizePhone`으로 숫자만 남긴다. placeholder `010-0000-0000` → `01000000000`
+- `ShippingModal` — 인라인 `replace(/\D/g, '')`를 `normalizePhone`으로 교체 (동작 동일)
+- `lib/format.test.ts` — 7케이스 추가 (총 30케이스)
+- 신규 배송지 폼의 JSX 자체는 통합하지 않았다. 두 폼은 필드 이름 5개만 같고 메시지
+  네임스페이스·키·레이아웃·스타일이 모두 달라, 공용화하려면 `messages/{ko,ja}.json` 키 통일과
+  마이페이지 모달 외관 변경이 따라온다. 얻는 것에 비해 변경 범위가 크다
+
+**다음 우편번호 로직 공용화**
+- `lib/postcode.ts` 신규 — `openPostcode(onComplete)` + `window.daum` 전역 타입 선언
+- `CheckoutClient`가 `window.daum`을 쓰면서 타입 선언은 `ShippingModal`의 `declare global`에
+  의존하고 있었다. `ShippingModal`을 옮기거나 지우면 체크아웃이 타입 에러로 깨지는 상태였다
+- 도로명 주소 폴백 체인을 두 호출부 중 넓은 쪽으로 통일
+  (`roadAddress → autoRoadAddress → jibunAddress → autoJibunAddress`)
+
+---
+
 ## v1.7.1 (2026-08-18)
 
 ### 주문 재고 정합성 — 초과 판매 두 경로 차단
